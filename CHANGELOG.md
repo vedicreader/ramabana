@@ -2,6 +2,10 @@
 
 <!-- do not remove -->
 
+## 0.2.122
+
+- `events` sends a `CUSTOM` event named `ask` when the approval gate puts a call of the turn, or of one of its sub-agents, to a person, and again when the ask is answered. The `value` holds `id`, `event` (`raised` or `answered`), `tool`, `summary`, `preview`, `answer`, `note` and `forced`. A web or phone page can show an approval card in the conversation and answer it with `approvals.answer(id, ok)`. Before, the stream left approvals out, and a page had to `listen` on the gate as well.
+
 ## 0.2.121
 
 - `Agent(beat=False)` never opens the beat, so no beat notes reach its turns. `model_agent` sets it. An agent embedded in another app, such as abhyasa's builder, used to get the notes of the person's own sessions and treat them as facts about its task.

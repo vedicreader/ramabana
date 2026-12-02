@@ -1523,6 +1523,9 @@ class Agent:
         _, summary, preview = self._ask_kept(ask)
         self._event('ask', event=event, id=ask.id, tool=ask.tool, summary=summary, run_id=ask.run_id,
                     answer=ask.answer, note=ask.note, forced=ask.forced, preview=_clip(preview, 2000))
+        for t in list(self.__dict__.get('_agui', ())):
+            t.ask(ask, dict(id=ask.id, event=event, tool=ask.tool, summary=summary, preview=mask_secrets(_clip(preview, 2000)),
+                            answer=ask.answer, note=ask.note, forced=ask.forced))
 
     def _ask_raised(self, ask):
         "Show an ask put to a person as an `awaiting` activity row before its call runs."
@@ -5086,6 +5089,10 @@ class TurnEvents:
                 self.calls.discard(act.id)
                 self.emit('TOOL_CALL_RESULT', messageId=_uid(), toolCallId=act.id, content=mask_secrets(act.detail), role='tool')
                 if not nested: self.after_tools = True
+
+    def ask(self, ask, value):
+        "A `CUSTOM` event named `ask` when this run or one of its sub-agents waits on a person, and again when the ask is answered."
+        if self.run_id and self.mine(ask): self.emit('CUSTOM', name='ask', value=value)
 
     def finish(self, run, error=''):
         "Close the open step and end the run: `RUN_ERROR` for a failed run, else `RUN_FINISHED`."
