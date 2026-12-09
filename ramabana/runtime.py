@@ -1495,6 +1495,7 @@ class Run:
     log: object = None
     status: str = ''          # what its model last said it was doing
     answer: str = ''          # the reply it finished with
+    origin: object = None     # the run that started this background run; not its parent, so it spends none of that run's budget
 
     def __post_init__(self):
         self.children, self._lock, self._done, self.inbox, self._heard, self.notes = [], threading.RLock(), threading.Event(), [], [], []

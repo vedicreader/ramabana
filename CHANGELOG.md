@@ -2,6 +2,12 @@
 
 <!-- do not remove -->
 
+## 0.2.123
+
+- `events` sends the tool calls of a background sub-agent that `delegate_async` started in the turn. Their `parentMessageId` is the `toolCallId` of the `delegate_async` call. Before, the stream left them out, and a page showed nothing while a background sub-agent worked.
+- `Run` has an `origin` field. `delegate_async` sets it to the run of the calling turn. A background run is still not a child of that run: it spends none of the turn's tool budget, and it does not keep the session busy.
+- `in_turn(run, run_id)` tells whether a run is the run `run_id` or descends from it, through `parent` and then `origin`.
+
 ## 0.2.122
 
 - `events` sends a `CUSTOM` event named `ask` when the approval gate puts a call of the turn, or of one of its sub-agents, to a person, and again when the ask is answered. The `value` holds `id`, `event` (`raised` or `answered`), `tool`, `summary`, `preview`, `answer`, `note` and `forced`. A web or phone page can show an approval card in the conversation and answer it with `approvals.answer(id, ok)`. Before, the stream left approvals out, and a page had to `listen` on the gate as well.

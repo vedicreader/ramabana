@@ -819,7 +819,7 @@ def subagent_tools(get_backend, get_tools, get_skills=None, get_cloud_backend=No
         if isinstance(p := _sees(_picks([str(model or '').strip()], [effort])[0], pics), str): return p
         (b, spawn, said), (sk, note), kw = p, named_skills(get_skills, skills), _kw(max_steps)
         rid, d = f'run_{uuid.uuid4().hex[:12]}', get_log_dir() if get_log_dir is not None else None
-        child = Run(rid, 'background', str(question), b.spec.name, log=None if d is None else Path(d)/f'{rid}.log')
+        child = Run(rid, 'background', str(question), b.spec.name, log=None if d is None else Path(d)/f'{rid}.log', origin=current_run())
         try: rid = bg.start(lambda r: delegate(b, question + seen, _tools(b), sp=_brief(b, writes), skills=sk, writes=writes,
                        approve=_approve() if writes else None, run=r, images=pics, spawn=spawn, **kw) + _noted(said), child)
         except Exception as e: return err('could not start the delegation', e)

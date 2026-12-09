@@ -117,6 +117,37 @@ def test_a_background_run_does_not_keep_the_session_busy():
         a.close()
 
 
+def test_a_background_run_belongs_to_the_turn_that_started_it_without_being_adopted():
+    """A turn's AG-UI events keep the rows of its own runs. A background run is not a child (it must not
+    spend the turn's tool budget or keep the session busy), so it names the turn's run as its `origin`."""
+    from ramabana.agent import in_turn
+    turn, other = Run('run_turn', 'root', 'q'), Run('run_other', 'root', 'q')
+    bg = Run('run_bg', 'background', 'q', origin=turn)
+    child = Run('run_child', 'child', 'q', parent=bg)
+    assert turn.children == [], 'the background run was adopted, so it would spend the turn budget'
+    assert in_turn(bg, 'run_turn') and in_turn(child, 'run_turn'), "a background sub-agent's row was dropped from the turn that started it"
+    assert not in_turn(child, 'run_other') and not in_turn(other, 'run_turn')
+    assert in_turn(turn, 'run_turn') and not in_turn(None, 'run_turn')
+
+
+def test_delegate_async_names_the_calling_run_as_origin():
+    a = Agent(host=MemHost({'/p/x.py': 'x=1'}), extensions=False, profile='full')
+    be = FakeBackend()
+    a._backends[('fake', 'fake')] = be
+    from ramabana.runtime import _current_run
+    turn = Run('run_turn', 'root', 'q')
+    subs = {t.__name__: t for t in a.tools if t.__name__.startswith('delegate')}
+    a.background._live = lambda run: False   # the run registers, then stops before it reaches any model
+    token = _current_run.set(turn)
+    try:
+        rid = subs['delegate_async']('a job').split()[1]
+        assert getattr(a.background.runs[rid], 'origin', None) is turn, 'the background run does not know which turn started it'
+        assert a.background.runs[rid].parent is None and turn.children == []
+    finally:
+        _current_run.reset(token)
+        a.close()
+
+
 def test_every_pending_ask_is_refused_when_the_session_closes_not_only_the_newest():
     a = Approvals(tools={'edit_file'}, mode='ask', timeout=30)
     a.listen(on_ask=lambda ask: None)

@@ -25,10 +25,10 @@ __all__ = ['MAX_DETAIL', 'MAX_ACTS', 'RESUME_DETAIL', 'MAX_CHECKPOINTS', 'POLL_E
            'small_system_prompt', 'model_family', 'is_evidence', 'evidence_problem', 'Todo', 'Request', 'Plan',
            'plan_tools', 'Agent', 'TurnRefused', 'mod_context', 'git_shell_denial', 'mask_secrets', 'secret_denial',
            'env_denial', 'shell_denial', 'generated_denial', 'note_tools', 'repo_state', 'replays', 'SessionBusy',
-           'TurnResult', 'TurnFailed', 'ResultMissing', 'token_rate', 'agui', 'sse_event', 'TurnEvents', 'Completer',
-           'model_title', 'HistoryBusy', 'compact_history', 'masking_guard', 'guard_reads', 'mk_host', 'mk_agent',
-           'model_agent', 'HISTORY_TAIL', 'HISTORY_TURNS', 'LEGACY_GAP', 'MAX_SPANS', 'hydrate_turns', 'request_text',
-           'request_body', 'request_title']
+           'TurnResult', 'TurnFailed', 'ResultMissing', 'token_rate', 'agui', 'sse_event', 'in_turn', 'TurnEvents',
+           'Completer', 'model_title', 'HistoryBusy', 'compact_history', 'masking_guard', 'guard_reads', 'mk_host',
+           'mk_agent', 'model_agent', 'HISTORY_TAIL', 'HISTORY_TURNS', 'LEGACY_GAP', 'MAX_SPANS', 'hydrate_turns',
+           'request_text', 'request_body', 'request_title']
 
 # %% ../nbs/03_agent.ipynb #ace94f1a
 import ast, contextlib, contextvars, datetime, fnmatch, functools, hashlib, inspect, json, math, os, queue, re, shlex, tempfile, threading, time, tomllib, uuid
@@ -5038,6 +5038,11 @@ def sse_event(event):
 
 def _uid(): return uuid.uuid4().hex[:12]
 
+def in_turn(r, run_id):
+    "Whether run `r` is the run `run_id` or descends from it, through parents and then the `origin` of a background run."
+    while r is not None and r.id != run_id: r = r.parent or getattr(r, 'origin', None)
+    return r is not None
+
 class TurnEvents:
     "Turn one turn's text chunks and activity rows into AG-UI events, and give each to `put`."
     def __init__(self, thread_id, put, mine=lambda act: True):
@@ -5107,9 +5112,7 @@ def events(self:Agent, prompt, on_registered=None, **kw):
     q, closed = queue.Queue(), threading.Event()
     def mine(act):
         "Whether the run that made `act` is this turn or one of its sub-agents."
-        r = self.run(act.run_id) if act.run_id else None
-        while r is not None and r.id != tr.run_id: r = r.parent
-        return r is not None
+        return in_turn(self.run(act.run_id) if act.run_id else None, tr.run_id)
     tr = TurnEvents(self.session_id, q.put, mine)
     def registered(run):
         tr.started(run)
