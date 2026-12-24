@@ -406,6 +406,7 @@ KEYS = {
     'window.reserve': Key(int, '', '', 'tokens of headroom kept below the window; a conversation past that line compacts'),
     'window.keep_recent': Key(int, '', '', 'tokens of the newest conversation a compaction keeps word for word'),
     'window.local_ctx': Key(int, 'LOCAL_CTX', '', "the window every local model runs with; 0 keeps each model's own"),
+    'context.scout': Key(str, 'SCOUT', '', 'before a turn, the classify model picks up to five files from the code index and the open folders, and they are read into the prompt: auto for a local turn model, on for every model, off never', ('auto', 'on', 'off')),
     'compaction.auto': Key(bool, '', '', 'compact on crossing the reserve; false compacts only on /compact or when a turn cannot fit'),
     'compaction.strategy': Key(str, '', '', 'digest keeps the ledger, the words of both sides and one line for each tool call, with no model; surgical cuts each message short, with no model; summary asks the summary model', ('digest', 'surgical', 'summary')),
     'compaction.overflow': Key(str, '', '', 'what a digest that is still too large does with its oldest lines: cut leaves them out, summary asks the summary model', ('cut', 'summary')),
@@ -685,7 +686,7 @@ def config_defaults():
     from ramabana.runtime import CLAUDE_EFFORT, EST_MARGIN, HARD_LINE, IMG_TOKENS, KEEP_RECENT, RESERVE, SOFT_LINE
     d = {'learning': True, 'pane_close_done': True, 'calm': False, 'drop_tools': [], 'jobs.turn': DFLT_TURN, **{f'jobs.{j}': v or '' for j, v in DEFAULT_POLICY.items() if j != 'turn'},
          'window.margin': EST_MARGIN, 'window.image_tokens': IMG_TOKENS, 'window.reserve': RESERVE, 'window.keep_recent': KEEP_RECENT,
-         'window.local_ctx': 0, 'compaction.auto': True, 'compaction.strategy': 'digest', 'compaction.overflow': 'cut', 'compaction.soft': SOFT_LINE, 'compaction.hard': HARD_LINE, 'runtime.effort': CLAUDE_EFFORT,
+         'window.local_ctx': 0, 'context.scout': 'auto', 'compaction.auto': True, 'compaction.strategy': 'digest', 'compaction.overflow': 'cut', 'compaction.soft': SOFT_LINE, 'compaction.hard': HARD_LINE, 'runtime.effort': CLAUDE_EFFORT,
          'runtime.tool_channel': '', 'runtime.litert_backend': '', 'subagents.effort': '', 'subagents.tool_channel': '', 'azure.endpoint': '', 'azure.api_key_env': AZURE_KEY_ENV, 'jobs.image': DFLT_IMAGE, 'jobs.video': DFLT_VIDEO}
     try:
         from ramabana.cli import main
