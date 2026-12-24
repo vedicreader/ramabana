@@ -63,7 +63,7 @@ def env(name, dflt=None):
 JOBS = ('turn', 'oneshot', 'inline', 'completion', 'classify', 'summary', 'subagent')
 ONESHOT_JOBS = ('oneshot', 'completion', 'classify', 'inline')
 LOCAL = {'gemma-e2b': 'litert-community/gemma-4-E2B-it-litert-lm','gemma-e4b': 'litert-community/gemma-4-E4B-it-litert-lm','gemma-12b': 'litert-community/gemma-4-12B-it-litert-lm'}
-MLX = {'qwen-4b': 'mlx-community/Qwen3.5-4B-MLX-4bit','mini-coder-4b': 'mlx-community/mini-coder-4b-OptiQ-4bit','ornith-9b': 'mlx-community/Ornith-1.0-9B-8bit'}
+MLX = {'qwen-4b': 'mlx-community/Qwen3.5-4B-MLX-4bit','mini-coder-4b': 'mlx-community/mini-coder-4b-OptiQ-4bit','ornith-9b': 'mlx-community/Ornith-1.0-9B-8bit','glimmer-30b': 'lmstudio-community/Muse-Glimmer-1.5-30B-MLX-4bit'}
 LLAMA = {'llama-qwen-0.6b': 'Qwen/Qwen3-0.6B-GGUF','llama-qwen-1.7b': 'Qwen/Qwen3-1.7B-GGUF','llama-qwen-4b': 'Qwen/Qwen3-4B-GGUF'}
 GPT = {name: f'openai/{name}' for name in ('gpt-4.1', 'gpt-4.1-mini', 'gpt-4.1-nano','gpt-5.4', 'gpt-5.4-mini', 'gpt-5.6', 'gpt-5.6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-6.1-luna')}
 GPT.update({name: f'codex/{name}' for name in ('gpt-5.3-codex-spark', 'gpt-5.5', 'gpt-6-luna')})
@@ -551,14 +551,14 @@ def available_models(include_legacy=False, ttl=None):
     return [dict(r) for r in rows]   # a caller that changes a row leaves the kept answer alone
 
 # %% ../nbs/00_core.ipynb #70d7dfa3
-DFLT_TURN, DFLT_SMALL, DFLT_SUBAGENT = 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-sonnet-5-5'
+DFLT_TURN, DFLT_SMALL, DFLT_SUBAGENT = 'claude-opus-5-6', 'claude-haiku-5-5', 'claude-sonnet-5-5'
 DFLT_MEDIUM = 'gpt-6-luna'
 DFLT_LOCAL = 'qwen-4b'   #: the local model to suggest; never a route unless named
 DFLT_FALLBACK = 'gemma-e4b'   #: where a job goes once no cloud route can run it
 LOCAL_RUNTIMES = ('litert', 'mlx', 'llama', 'ollama')
 
 DEFAULT_POLICY = {'turn': None, 'oneshot': DFLT_MEDIUM, 'inline': None, 'completion': DFLT_SMALL, 'classify': DFLT_SMALL, 'summary': DFLT_MEDIUM, 'subagent': DFLT_SUBAGENT}
-_LOCAL_CTX = {'gemma-e2b': 16_384, 'gemma-e4b': 16_384, 'gemma-12b': 16_384, 'qwen-4b': 32_768, 'mini-coder-4b': 32_768, 'ornith-9b': 32_768, 'llama-qwen-0.6b': 32_768, 'llama-qwen-1.7b': 32_768, 'llama-qwen-4b': 32_768}
+_LOCAL_CTX = {'gemma-e2b': 16_384, 'gemma-e4b': 16_384, 'gemma-12b': 16_384, 'qwen-4b': 32_768, 'mini-coder-4b': 32_768, 'ornith-9b': 32_768, 'glimmer-30b': 131_072, 'llama-qwen-0.6b': 32_768, 'llama-qwen-1.7b': 32_768, 'llama-qwen-4b': 32_768}
 DFLT_LOCAL_CTX = 32_768
 
 
@@ -612,6 +612,7 @@ class ModelSpec(urai.ModelSpec):
     @property
     def local(self):
         if self.runtime == 'ollama': return _ollama_local(self.opts or {})
+        if self.runtime == 'remote': return bool(b := (self.opts or {}).get('base_url')) and _ollama_local({'host': b})
         return self.rt.local if self.runtime in urai.RUNTIMES else self.runtime not in HOSTED
 
 def _copilot_ctx(model_id):
@@ -879,9 +880,9 @@ def needs(k):
     return f"needs {k}; {'run `codex login`' if k == CODEX_LOGIN else 'set it in the environment'}"
 
 def is_local(name):
-    "Whether `name` names a model that runs on this machine, from the tables or its prefix. An `ollama` model counts only while its daemon does."
+    "Whether `name` names a model that runs on this machine, from the tables or its prefix. An `ollama` model counts only while its daemon does, and a `remote` one while its `base_url` does."
     rt = (MODELS.get(name) or (str(name).split('/')[0],))[0]
-    if rt != 'ollama': return rt in LOCAL_RUNTIMES
+    if rt not in ('ollama', 'remote'): return rt in LOCAL_RUNTIMES
     try: return _spec_for(name).local
     except Exception: return False
 
@@ -1028,7 +1029,7 @@ class Routing:
 #: what each provider needs, the company behind it, and a config.toml that uses it; `provider_ready` says which are set up here.
 #: `/login` runs `login`, the provider's own sign-in, after `install` when its program is missing, and asks for the key in `env`
 PROVIDERS = (
-    dict(key='claude', vendor='Anthropic', label='Claude Code subscription', needs='Claude Code installed and `claude /login`', example='[jobs]\nturn = "claude-opus-5-5"',
+    dict(key='claude', vendor='Anthropic', label='Claude Code subscription', needs='Claude Code installed and `claude /login`', example='[jobs]\nturn = "claude-opus-5-6"',
          login=('claude', 'auth', 'login'), install='curl -fsSL https://claude.ai/install.sh | bash'),
     dict(key='codex', vendor='OpenAI', label='Codex (ChatGPT) subscription', needs='`codex login`', example='[jobs]\nsummary = "gpt-6-luna"',
          login=('codex', 'login'), install='npm install -g @openai/codex (with Node.js 18 or later)'),

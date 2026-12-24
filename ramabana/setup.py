@@ -710,7 +710,7 @@ MODEL_EXAMPLE = '''
 # supports_images = true      # whether pictures may be sent to it
 
 # A Claude Code turn that sends nothing for `timeout` seconds is ended and tried once more.
-# [model."claude-opus-5-5"]
+# [model."claude-opus-5-6"]
 # timeout = 240               # raise it on a machine where Claude Code is slow to answer
 
 # A table with `model_id` defines a model of its own under that name, for `[jobs]`, `--model` and `/model`.
@@ -721,6 +721,16 @@ MODEL_EXAMPLE = '''
 # api_key_env = "AZURE_OPENAI_API_KEY"
 # api_name = "openai"         # the Responses API; the default on an Azure host
 # max_input_tokens = 272000
+
+# A server of your own, such as llama-server, LM Studio or mlx_lm.server, needs no key. One on this
+# machine counts as local: it gets the small profile and the local rules for what it may read. This is
+# Inkling 2 Mini (17 GB) with harness-hub's OpenCode adapter; `--jinja` gives it native tool calls:
+#   hf download harness-hub/Inkling-2-Mini-opencode-adapted-GGUF Inkling-2-Mini-opencode-adapted-lora-F16.gguf --local-dir .
+#   llama-server -hf unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M --lora Inkling-2-Mini-opencode-adapted-lora-F16.gguf --jinja -c 131072 --alias inkling
+# [model."inkling"]
+# model_id = "inkling"        # the server's --alias
+# base_url = "http://127.0.0.1:8080/v1"
+# max_input_tokens = 131072
 '''
 
 def config_template():
