@@ -887,6 +887,14 @@ class Backend:
         except Exception as e:self.chat=None; self._failed('unavailable',e)
         return self.chat
     def retry(self): self._tried,self.chat=False,None; return self.start()
+    fim_off=''   # why this model cannot fill in the middle; set once its chat says so
+    def fim(self,prefix,suffix,max_tokens=64):
+        "The text between `prefix` and `suffix` from the model's own fill-in-the-middle, or None when it has none or another call holds the backend."
+        if self.fim_off or (f:=getattr(self.start(),'fim',None)) is None or not self.lock.acquire(blocking=False): return None
+        try: return f(prefix,suffix,max_tokens)
+        except NotImplementedError as e: self.fim_off=str(e); return None   # rishi's `FimUnsupported`
+        except Exception as e: self._failed('fill-in-the-middle failed',e); return None
+        finally: self.lock.release()
     def set_approve(self,approve):
         self.approve=approve
         if self.chat:self.chat.approve=approve

@@ -186,7 +186,7 @@ def test_a_model_id_the_catalog_moved_past_still_resolves(monkeypatch):
         assert spec.backend == 'claude' and spec.model_id == core.CLAUDE_ALIASES.get(bare, bare), (name, spec)
     assert core.resolve('opus-5').model_id == 'claude-opus-5'
     assert core.resolve('opus').model_id == core.CLAUDE_ALIASES['opus'], 'a tier alias tracks the latest'
-    assert [core.resolve(t).model_id for t in ('sonnet', 'haiku')] == ['claude-sonnet-5-5', 'claude-haiku-5-5'], 'not the older id listed first'
+    assert [core.resolve(t).model_id for t in ('sonnet', 'haiku')] == ['claude-sonnet-5-6', 'claude-haiku-5-5'], 'not the older id listed first'
     for name in ('gpt-4.1-mini', 'gpt-5.6', 'gpt-5.5', 'openai/gpt-6-astra', 'codex/gpt-5.4'): assert core.resolve(name).backend == 'remote', name
     with pytest.raises(KeyError): core.resolve('gpt-9')
 
@@ -209,7 +209,7 @@ def test_without_a_codex_login_medium_jobs_fall_back_to_the_turn_quietly(monkeyp
     h = MemHost(); h.note = notes.append
     a = Agent(h, extensions=False, subagents=False)
     for job in ('classify', 'completion'): assert a.routing.spec(job).name == 'claude-haiku-5-5'
-    for job in ('oneshot', 'summary', 'inline', 'summary'): assert a._be_or_none(job).spec.name == 'claude-opus-5-5'
+    for job in ('oneshot', 'summary', 'inline', 'summary'): assert a._be_or_none(job).spec.name == 'claude-opus-5-6'
     assert not [n for n in notes if core.DFLT_MEDIUM in n], 'a job nobody gave a model runs on the turn, and that is no news'
 
 
@@ -253,7 +253,7 @@ def test_a_cloud_model_that_answers_nothing_is_set_aside_until_a_job_reaches_gem
     assert calls[0] == core.DFLT_MEDIUM and calls[-1] == core.DFLT_FALLBACK and len(set(calls)) == len(calls), calls
     assert set(a.routing.down) == set(calls[:-1])
     assert any(core.DFLT_FALLBACK in n for n in notes), notes
-    assert a.routing.spec('turn').name == 'claude-opus-5-5', 'only jobs step past a set-aside turn model'
+    assert a.routing.spec('turn').name == 'claude-opus-5-6', 'only jobs step past a set-aside turn model'
     assert a.oneshot('again', job='summary') == 'from gemma' and calls[-2:] == [core.DFLT_FALLBACK] * 2, 'set aside for a while'
     a.routing.down[core.DFLT_MEDIUM] = (a.routing.down[core.DFLT_MEDIUM][0], 0.)
     a.oneshot('later', job='summary')
@@ -280,7 +280,7 @@ def test_compaction_moves_past_a_summary_model_that_fails_and_names_the_error_wh
     b = a._be('turn'); b.start()
     talk = lambda: [{'role': r, 'content': f'{r} {i} ' * 60} for i in range(6) for r in ('user', 'assistant')]
     b.hist_ = talk()
-    assert a.compact() == 'GOAL: summarised by claude-opus-5-5' and a.compactor.note.startswith('compacted')
+    assert a.compact() == 'GOAL: summarised by claude-opus-5-6' and a.compactor.note.startswith('compacted')
     assert core.DFLT_MEDIUM in a.routing.down, 'the refusing model is set aside'
     monkeypatch.setattr(Refused, 'everyone', True)
     b.hist_ = talk()
@@ -289,7 +289,7 @@ def test_compaction_moves_past_a_summary_model_that_fails_and_names_the_error_wh
     monkeypatch.setattr(Refused, 'unstartable', True)
     a = Agent(MemHost(), extensions=False, subagents=False, compact_strategy='summary')
     b = a._be('turn'); b.start(); b.hist_ = talk()
-    assert a.compact() == 'GOAL: summarised by claude-opus-5-5', 'a summary model that cannot start leaves the turn model'
+    assert a.compact() == 'GOAL: summarised by claude-opus-5-6', 'a summary model that cannot start leaves the turn model'
 
 def test_compaction_never_hands_a_route_a_prompt_its_window_would_cut(monkeypatch):
     "A backend trims an oversized prompt to its window, and a summary of what is left would replace the whole history."
@@ -304,7 +304,7 @@ def test_compaction_never_hands_a_route_a_prompt_its_window_would_cut(monkeypatc
     b.hist_ = [{'role': r, 'content': f'{r} {i} ' * 60} for i in range(6) for r in ('user', 'assistant')]
     held = list(b.hist_)
     assert a.compact() == '' and b.hist_ == held, 'history left whole'
-    assert 'claude-opus-5-5' in a.compactor.note and 'window' in a.compactor.note, a.compactor.note
+    assert 'claude-opus-5-6' in a.compactor.note and 'window' in a.compactor.note, a.compactor.note
 
 def test_rishi_usage_is_cumulative_though_its_chat_counts_each_call_afresh():
     """rishi's `Chat` starts a new `use` on every call, while `Agent._finish` diffs a running total.

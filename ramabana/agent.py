@@ -5238,7 +5238,7 @@ def _clean(text, before, max_lines, after=''):
 
 # %% ../nbs/03_agent.ipynb #d5db0743
 class Completer:
-    "Inline completion: the `completion` model, a throwaway conversation, and only when asked for."
+    "Inline completion from the `completion` model, only when asked for: its own fill-in-the-middle where it has one, else a throwaway conversation."
 
     def __init__(self, agent, max_lines=MAX_COMPLETION_LINES, max_tokens=COMPLETION_TOKENS):
         self.a, self.max_lines, self.max_tokens = agent, max_lines, max_tokens
@@ -5270,7 +5270,8 @@ class Completer:
         if b.busy:
             self.note = 'model busy -- it is mid-turn'
             return ''
-        text = b.oneshot(self._prompt(code, pos, lang, context), COMPLETE_SP, self.max_tokens)
+        text = b.fim(code[:pos][-CTX_BEFORE:], code[pos:][:CTX_AFTER], self.max_tokens)
+        if text is None: text = b.oneshot(self._prompt(code, pos, lang, context), COMPLETE_SP, self.max_tokens)
         if not text:
             self.note = b.note if not b.ready else 'no suggestion'
             return ''
