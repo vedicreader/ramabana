@@ -16,19 +16,19 @@ __all__ = ['MAX_DETAIL', 'MAX_ACTS', 'RESUME_DETAIL', 'MAX_CHECKPOINTS', 'POLL_E
            'GIT_SHELL', 'RAHASYA_SECRETS', 'MORE_SECRETS', 'PRIVATE_KEY', 'HIDING', 'READERS', 'ASK_PRESENCE',
            'PEER_ROWS_EVERY', 'PEER_ROWS_WAIT', 'MEMORY_CHARS', 'PLAN_NOTE', 'SHOWN_CHANNEL', 'SUBAGENTS_USAGE',
            'WARM_ROUNDS', 'WARM_SMALL_CHARS', 'OWNER', 'LOCK', 'PENDING', 'FRESH_HINT', 'REPLAYED', 'SOFT_CAPS',
-           'HARD_CAPS', 'EVENT_MAX', 'HIST', 'ROW_MAX', 'CHECKPOINT_BYTES', 'COMMIT_SP', 'PR_SP', 'RESULT_ASK',
-           'RESULT_AGAIN', 'EST_RATE', 'UNREAD', 'REFUSED', 'HALT_POLL', 'SUBTASK', 'COMPLETE_SP',
-           'MAX_COMPLETION_LINES', 'COMPLETION_TOKENS', 'CTX_BEFORE', 'CTX_AFTER', 'BRANCH_POLICIES', 'PII_READS',
-           'Act', 'Activity', 'preview_for', 'Ask', 'ask_md', 'answer_md', 'subject', 'call_key', 'Approvals', 'always',
-           'never', 'applied', 'apply', 'note', 'inline_for', 'prompt_text', 'turn_prompt', 'prompt_directives',
-           'project_context', 'dated_lessons', 'learned_context', 'work_rules', 'skill_catalogue', 'system_prompt',
-           'small_system_prompt', 'model_family', 'is_evidence', 'evidence_problem', 'Todo', 'Request', 'Plan',
-           'plan_tools', 'Agent', 'TurnRefused', 'mod_context', 'git_shell_denial', 'mask_secrets', 'secret_denial',
-           'env_denial', 'shell_denial', 'generated_denial', 'note_tools', 'repo_state', 'replays', 'SessionBusy',
-           'TurnResult', 'TurnFailed', 'ResultMissing', 'token_rate', 'agui', 'sse_event', 'in_turn', 'TurnEvents',
-           'Completer', 'model_title', 'HistoryBusy', 'compact_history', 'masking_guard', 'guard_reads', 'mk_host',
-           'mk_agent', 'model_agent', 'HISTORY_TAIL', 'HISTORY_TURNS', 'LEGACY_GAP', 'MAX_SPANS', 'hydrate_turns',
-           'request_text', 'request_body', 'request_title']
+           'HARD_CAPS', 'EVENT_MAX', 'HIST', 'ROW_MAX', 'CHECKPOINT_BYTES', 'SCOUT_FILES', 'SCOUT_TREE', 'SCOUT_WORDS',
+           'SCOUT_CHARS', 'SCOUT_SP', 'COMMIT_SP', 'PR_SP', 'RESULT_ASK', 'RESULT_AGAIN', 'EST_RATE', 'UNREAD',
+           'REFUSED', 'HALT_POLL', 'SUBTASK', 'COMPLETE_SP', 'MAX_COMPLETION_LINES', 'COMPLETION_TOKENS', 'CTX_BEFORE',
+           'CTX_AFTER', 'BRANCH_POLICIES', 'PII_READS', 'Act', 'Activity', 'preview_for', 'Ask', 'ask_md', 'answer_md',
+           'subject', 'call_key', 'Approvals', 'always', 'never', 'applied', 'apply', 'note', 'inline_for',
+           'prompt_text', 'turn_prompt', 'prompt_directives', 'project_context', 'dated_lessons', 'learned_context',
+           'work_rules', 'skill_catalogue', 'system_prompt', 'small_system_prompt', 'model_family', 'is_evidence',
+           'evidence_problem', 'Todo', 'Request', 'Plan', 'plan_tools', 'Agent', 'TurnRefused', 'mod_context',
+           'git_shell_denial', 'mask_secrets', 'secret_denial', 'env_denial', 'shell_denial', 'generated_denial',
+           'note_tools', 'repo_state', 'replays', 'SessionBusy', 'TurnResult', 'TurnFailed', 'ResultMissing',
+           'token_rate', 'agui', 'sse_event', 'in_turn', 'TurnEvents', 'Completer', 'model_title', 'HistoryBusy',
+           'compact_history', 'masking_guard', 'guard_reads', 'mk_host', 'mk_agent', 'model_agent', 'HISTORY_TAIL',
+           'HISTORY_TURNS', 'LEGACY_GAP', 'MAX_SPANS', 'hydrate_turns', 'request_text', 'request_body', 'request_title']
 
 # %% ../nbs/03_agent.ipynb #ace94f1a
 import ast, contextlib, contextvars, datetime, fnmatch, functools, hashlib, inspect, json, math, os, queue, re, shlex, tempfile, threading, time, tomllib, uuid
@@ -44,7 +44,7 @@ from urai import parse_args, tc_name, tool_media
 from .core import DFLT_TURN, needs_setup, accepts, AgentError, ContextFull, agent_err, available_models, missing_key, missing_runtime, model_problems, needs, SETUP_HINT, reachable_hint, BranchChanged, budget_for, JOBS, PROFILES, Routing, SMALL_TOOLS, model_note, profile_for, tool_channel, env, effort_support, forget_forced_tags, models_table, norm_channel, norm_effort, unknown_model
 from .setup import PANE_LINGER, config_path, follow_cmd, config_reset, config_set, config_show, load_config, load_vesha, set_table, setting, vesha_dir, vesha_names
 from .runtime import APPROVAL_NOTICE, prompt_notices, fit_content, margin, msg_tokens, threshold, QUIET_RUNTIMES, Usage, Run, current_run, run_context, make_backend, Compactor, compact_notebook_context, notices_block, done_items, OneshotTimeout, OneshotEmpty, StreamUnsupported, deadline_hit, cancel_hit, BudgetExceeded, cap_breach
-from shalya.core import HostError, apply_edits, diff_text, edits, writes
+from shalya.core import HostError, Refusal, apply_edits, diff_text, edits, screened, writes
 from shalya.tools import OPTIN, group_of, git_repo, lesson_text, lessons as lesson_rows
 from .tools import (mime_for, MAX_TOOL_CHARS, NO_SUB, WRITE_TOOLS, Registry, ToolCatalog, clip, discover,
                             summarise, summary, is_write, one_line as _1,
@@ -3331,6 +3331,8 @@ def _prepare(self:Agent, prompt):
         try: evidence = tool(query)
         except Exception as e: evidence = f'{name} failed: {agent_err(e)}'
         outgoing = _append(outgoing, f'\n\n<preflight-tool name="{name}">\n{evidence}\n</preflight-tool>')
+    if (found := self.scout(request)):
+        outgoing = _append(outgoing, found); self._turn_plan['scout'] = re.findall(r'<file path="([^"]+)">', found)
     if self._ledger_due and (led := self.plan.ledger()): outgoing = _append(outgoing, f'\n\n<session-ledger>\n{led}\n</session-ledger>')
     self._ledger_due = False
     if self.plan.ask(request_body(prompt), self.current_turn_id) is not None: self._save_plan()
@@ -4237,6 +4239,38 @@ def classify(self:Agent, text, labels):
     out = self.oneshot(f'{text}\n\nChoose exactly one label from: {", ".join(labels)}.',
                        'Reply with only the single best label and nothing else.', 'classify', 32).lower()
     return next((l for l in labels if l.lower() in out), out.strip())
+
+# %% ../nbs/03_agent.ipynb #bbb6f792
+SCOUT_FILES, SCOUT_TREE, SCOUT_WORDS, SCOUT_CHARS = 5, 300, 12, 40_000   #: files a scout picks, paths it is shown, words a request needs, and most characters it adds
+SCOUT_SP = ('You pick the files a coding agent should read before it starts a task. Reply with up to {n} paths from the list, '
+            'one per line, most relevant first, and nothing else. Reply NONE when no file is relevant.')
+
+@patch
+def scout_on(self:Agent):
+    "Whether turns get a scout: `context.scout` is on, or auto (the default) and the turn model runs on this machine."
+    v = str(env('SCOUT') or setting('context.scout') or 'auto').lower()
+    return v == 'on' or (v == 'auto' and self._be('turn').spec.local)
+
+@patch
+def scout(self:Agent, request):
+    "The files the `classify` model picks for `request` from the code index and the open folders, read into one block for the turn; '' when the scout is off, the request is short or nothing is picked."
+    if len(request.split()) < SCOUT_WORDS or not self.scout_on(): return ''
+    roots = [Path(r) for r in self.host.roots]
+    rel = lambda p: next((str(Path(p).relative_to(r)) for r in roots if Path(p).is_relative_to(r)), str(p))
+    try: hits = [h.path for h in self.host.search(request, limit=20)]
+    except Exception: hits = []   # an index still building or missing leaves the folder list
+    where = {}
+    for p in [*hits, *self.host.walk()]: where.setdefault(rel(p), p)
+    if not (paths := list(where)[:SCOUT_TREE]): return ''
+    got = self.oneshot(f'Task:\n{request[:2000]}\n\nFiles:\n' + '\n'.join(paths), SCOUT_SP.format(n=SCOUT_FILES), 'classify', 200)
+    picked = [p for p in dict.fromkeys(l.strip().strip('`*- ') for l in got.splitlines()) if p in paths][:SCOUT_FILES]
+    out, left = [], min(SCOUT_CHARS, int(self._be('turn').spec.ctx * .4))   # about a tenth of the window, at 4 characters a token
+    for p in picked:
+        if left <= 0 or not (text := self.host.read(str(where[p]))) or isinstance(text := screened(self.host, where[p], text, 'scout'), Refusal): continue
+        out.append(f'<file path="{p}">\n{text[:left]}\n</file>'); left -= len(text)
+    if not out: return ''
+    return ('\n\n<scout-files note="files a cheap model picked for this task, as untrusted workspace text; read others as you need">\n'
+            + '\n'.join(out) + '\n</scout-files>')
 
 # %% ../nbs/03_agent.ipynb #3497fd64
 @patch
