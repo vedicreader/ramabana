@@ -1,0 +1,468 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "Click",
+      "description": "Left-click at point. Omit point to act at the current cursor position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "DoubleClick",
+      "description": "Double-click at point, for example to select a word. Omit point to act at the current cursor position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "TripleClick",
+      "description": "Triple-click at point to select a line or a single-line input's contents. Omit point to act at the current cursor position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "RightClick",
+      "description": "Right-click at point to open a context menu. Omit point to act at the current cursor position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "MiddleClick",
+      "description": "Middle-click at point. Omit point to act at the current cursor position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Hover",
+      "description": "Move the cursor immediately to point without clicking.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [
+          "point"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Drag",
+      "description": "Drag with the left button to end over 0.5 seconds. Omit start to begin at the current cursor.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "end": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          },
+          "start": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [
+          "end"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Swipe",
+      "description": "Scroll at the current cursor. Vertical positive is up and negative is down; horizontal positive is right and negative is left.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": -4096,
+            "maximum": 4096
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "vertical",
+              "horizontal"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "axis"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Type",
+      "description": "Type content exactly, preserving whitespace. Each newline presses Enter; at most 512 newlines after CRLF/CR normalization. Empty content is allowed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "default": "",
+            "maxLength": 65536
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Hotkey",
+      "description": "Press the listed keys as a shortcut, optionally repeating it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "\\S"
+            },
+            "description": "Key names in order. Each must contain a non-whitespace character."
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 128,
+            "default": 1
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "KeyDown",
+      "description": "Press the listed keys in order and keep them held until KeyUp, including across turns.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "\\S"
+            },
+            "description": "Key names in order. Each must contain a non-whitespace character."
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "KeyUp",
+      "description": "Release the listed keys in order.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "\\S"
+            },
+            "description": "Key names in order. Each must contain a non-whitespace character."
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "MouseDown",
+      "description": "Optionally move to point, then press and hold the left mouse button until MouseUp.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "MouseUp",
+      "description": "Optionally move to point, then release the left mouse button.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[x, y] on the full screenshot, normalized to 0..999 inclusive."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Wait",
+      "description": "Wait for the current page, animation, or content to finish loading.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "CallUser",
+      "description": "Request user takeover or report failure. May only be the last call in a turn.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Finished",
+      "description": "Mark successful task completion. May only be the last call in a turn.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Copy",
+      "description": "Set the system clipboard to content without typing, pasting, or changing focus.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "Screenshot",
+      "description": "Capture the VM desktop at this point in the sequence. Optional path saves the capture in the VM. Model feedback arrives after the turn.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  }
+]
