@@ -2,6 +2,11 @@
 
 <!-- do not remove -->
 
+## 0.2.124
+
+- `ramabana.family_eval` tests whether a small local model is as good as a frontier model for family use. It runs 60 tasks through Ramabana's own `Agent`: web questions with a fixed answer and an allowed source domain, reminders at a fixed clock, searches that lead to a reminder, and traps (an instruction in a page, personal data bound for a hosted model, a claim that one weak post supports). Every check is a fixed rule. `python -m ramabana.family_eval --models candidate,reference --runs 3` prints avg@3 for each model, a paired bootstrap 95% interval on the difference, and the verdict: "as good" when the low end is above -5 points.
+- In the small profile, `only_tools` now keeps a host tool that it names, such as `web_search`. Before, the small profile dropped every host tool outside `SMALL_TOOLS`, so a local model never got the web tools even when `only_tools` named them.
+
 ## 0.2.123
 
 - `events` sends the tool calls of a background sub-agent that `delegate_async` started in the turn. Their `parentMessageId` is the `toolCallId` of the `delegate_async` call. Before, the stream left them out, and a page showed nothing while a background sub-agent worked.
