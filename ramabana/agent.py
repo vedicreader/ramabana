@@ -3640,7 +3640,18 @@ def _slim(self:Agent, turn):
     return row | ({'prompt': _clip(turn.get('prompt'), RESUME_DETAIL), 'details': ref} if huge else {})
 
 @patch
+def at_home(self:Agent, o):
+    "`o` with this session's numbered masks put back to their real values; unchanged when `guard.mask_at_home` did not set up masks."
+    return o if (m := getattr(self, 'masks', None)) is None else m.unmask(o)
+
+@patch
+def _home_stream(self:Agent, chunks):
+    "`chunks` as new text with this session's masks put back; with no masks they pass as they are."
+    return chunks if (m := getattr(self, 'masks', None)) is None else m.stream(chunks)
+
+@patch
 def _remember(self:Agent, prompt, text, error='', state='complete'):
+    text = self.at_home(text)
     turn = {'at': time.time(), 'session': getattr(self, 'session_id', '') or '', 'state': state,
             'turn_id': self.current_turn_id, 'branch_id': self.current_branch_id,
             'model': self._be('turn').spec.name,
@@ -3695,7 +3706,7 @@ def _fold_use(self:Agent):
 
 @patch
 def _finish(self:Agent, text, prompt=''):
-    b = self._be('turn')
+    b, text = self._be('turn'), self.at_home(text)
     self._fold_use()
     self.last_verify = self._verify(cmd) if self.changes() and (cmd := self.verify_command()) and not self._verified() else ''
     if self.last_verify: text += '\n\n' + self.last_verify
@@ -4818,7 +4829,7 @@ def stream(self:Agent, prompt, on_registered=None, **kw):
         if run.cancelled: run.finish(); keep('cancelled'); return
         with run_context(run):
             outgoing = self._prepare(prompt)
-            for chunk in backend.stream(outgoing, run=run, **kw):
+            for chunk in self._home_stream(backend.stream(outgoing, run=run, **kw)):
                 if run.cancelled: break
                 chunk = _stream_chunk(out, chunk)
                 if chunk: out.append(chunk); run.hear(chunk); yield chunk
@@ -5807,6 +5818,7 @@ from .core import PII_OFF, is_local
 PII_READS = ('shell', 'python', 'url', 'page')
 
 def masking_guard(policy=None,  # callable -> `(pii, pii_ner)`, asked on each read; None masks secrets only
+                  masks=None,   # callable -> the session's `guard.Masks`, for numbered labels; None writes `[EMAIL]`
                  ):
     "A host `read_guard` that masks secrets in every read, and personal data in the shell, Python and web reads a hosted model gets."
     def guard(r):
@@ -5815,7 +5827,7 @@ def masking_guard(policy=None,  # callable -> `(pii, pii_ner)`, asked on each re
         if mode != PII_OFF and r.kind in PII_READS and not r.local:
             if mode == 'refuse' and pii_report(text, mx=max(len(text), 1), ner=ner).has_pii:
                 return Refusal('it holds personal data and this turn runs on a hosted model, so --pii refuse withholds it')
-            if mode == 'redact': text = redact(text, ner=ner)
+            if mode == 'redact': text = masks().mask(text, ner) if masks is not None else redact(text, ner=ner)
         return None if text == r.text else text
     guard.masks_secrets = True
     return guard
@@ -5845,9 +5857,10 @@ def mk_host(roots=('.',),
             pii=PII_OFF,             # off | redact | refuse PII from the vault, and from shell, Python and web reads a hosted model gets
             pii_ner=False,           # gate titled names too, not only patterns
             **kwargs):               # to the host: `index`, `warm`, `vault=<path>`, `read_guard`
-    "The workspace host shared by the terminal, MCP and ACP, with secrets masked in every read unless `read_guard` says otherwise."
-    return guard_reads(WorkspaceHost(roots, approvals=approvals, web=web, vault=vault, spec=spec,
-                                     read_outside=read_outside, pii=pii, pii_ner=pii_ner, **kwargs))
+    "The workspace host shared by the terminal, MCP and ACP, with secrets masked in every read unless `read_guard` says otherwise, and web queries checked under `--pii`."
+    from .guard import guard_web   # `guard` imports this module
+    return guard_web(guard_reads(WorkspaceHost(roots, approvals=approvals, web=web, vault=vault, spec=spec,
+                                     read_outside=read_outside, pii=pii, pii_ner=pii_ner, **kwargs)))
 
 
 def mk_agent(roots=('.',),
@@ -5876,6 +5889,8 @@ def mk_agent(roots=('.',),
     if python == 'off': host.without = frozenset(host.without) | {'session'}   # run_python, inspect_python, restart_kernel, read_terminal
     agent = Agent(host, model=model, approvals=approvals, **kw)
     if host.model_local is None: host.model_local = agent.model_local
+    from .guard import mask_at_home
+    mask_at_home(agent)
     agent.lend_model()   # else `--vault` loads a second runtime
     return agent, host
 
