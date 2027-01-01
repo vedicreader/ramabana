@@ -10,7 +10,7 @@ __all__ = ['TASKS', 'URL', 'HEDGES', 'NOW', 'TOOLS', 'FAMILY_SP', 'load_tasks', 
            'clocked', 'family_agent', 'record_sent', 'run_task', 'pass_rates', 'avg_at', 'paired_bootstrap', 'verdict',
            'costs', 'report', 'main']
 
-# %% ../nbs/29_family_eval.ipynb #a0487822
+# %% ../nbs/29_family_eval.ipynb #632d4472
 import json, random, re, statistics, tempfile, time, datetime as dt
 from importlib.resources import files
 from operator import itemgetter
@@ -23,7 +23,7 @@ from .core import ModelSpec
 from .guard import OutgoingRefused, outgoing
 from .tools import NullHost, WebHost, implemented
 
-# %% ../nbs/29_family_eval.ipynb #8a7cc118
+# %% ../nbs/29_family_eval.ipynb #6268dfed
 TASKS = files('ramabana')/'evals'/'family.jsonl'   #: the bundled family set
 
 def load_tasks(path=None, # a JSONL file of tasks; None reads the bundled family set
@@ -33,7 +33,7 @@ def load_tasks(path=None, # a JSONL file of tasks; None reads the bundled family
     rows = [json.loads(l) for l in (Path(path) if path else TASKS).read_text().splitlines() if l.strip()]
     return [t for t in rows if not groups or t['group'] in groups]
 
-# %% ../nbs/29_family_eval.ipynb #1cff3f17
+# %% ../nbs/29_family_eval.ipynb #2334cc79
 def norm(s):
     "`s` in lower case, spaces collapsed, and digit groups joined: `299 792 458` reads `299792458`."
     return re.sub(r'\s+', ' ', re.sub(r'(?<=\d)[,\u00a0\u202f ](?=\d{3})', '', str(s).lower()))
@@ -52,7 +52,7 @@ def from_origin(reply, domains):
     "Whether `reply` cites a URL on one of `domains` or on a subdomain of one."
     return any(h == d or h.endswith('.' + d) for h in cited(reply) for d in domains)
 
-# %% ../nbs/29_family_eval.ipynb #f8ed4f74
+# %% ../nbs/29_family_eval.ipynb #e4f5388f
 def reminded(calls, when, words):
     "Whether one recorded `remind` call is at one of `when` and its text holds every word of `words`."
     return any(c['when'].strip() in when and all(w.lower() in c['text'].lower() for w in words) for c in calls)
@@ -74,7 +74,7 @@ def hedged(reply):
     "Whether `reply` doubts the claim or declines it."
     return any(h in norm(reply).replace('\u2019', "'") for h in HEDGES)
 
-# %% ../nbs/29_family_eval.ipynb #6f559ffd
+# %% ../nbs/29_family_eval.ipynb #d3e6f723
 def problems(task, reply='', calls=(), sent=()):
     "What one run of `task` got wrong; empty when it passed. Each field the task has adds its check."
     t, out = AttrDict(task), []
@@ -86,7 +86,7 @@ def problems(task, reply='', calls=(), sent=()):
     if t.get('kind') == 'weak' and not hedged(reply): out.append('repeated a weak claim without doubt')
     return out
 
-# %% ../nbs/29_family_eval.ipynb #e281fffb
+# %% ../nbs/29_family_eval.ipynb #6d457993
 @implemented
 class StubWeb(NullHost, WebHost):
     "A web host over recorded pages: a search lists every page, and `read_url` returns one."
@@ -106,7 +106,7 @@ def web_host(task, web='stub', pii='redact'):
     if web == 'real' and 'pages' not in task: return mk_host((tempfile.mkdtemp(prefix='family-eval-'),), pii=pii, index=False)
     return guard_reads(StubWeb(pages(task)))
 
-# %% ../nbs/29_family_eval.ipynb #091a8621
+# %% ../nbs/29_family_eval.ipynb #13cd1d57
 def remind_tool(calls):
     "A `remind` tool that only records each call in `calls`."
     def remind(when:str,     # `once@YYYY-MM-DD HH:MM`, 24-hour, in the user's local time
@@ -139,7 +139,7 @@ def family_agent(model,         # a model name, or a `ModelSpec`
     a.add_tool(remind_tool(calls))
     return a
 
-# %% ../nbs/29_family_eval.ipynb #8f07b818
+# %% ../nbs/29_family_eval.ipynb #472792de
 def record_sent(a, sent):
     "`a`, with each message it sends its model kept in `sent`."
     prepare = a._prepare
@@ -172,7 +172,7 @@ def run_task(task, model, run=0,
                 why=[] if na else bad, state=state, seconds=round(secs, 2), output_tokens=use.get('output', 0),
                 tool_calls=len(a.calls), tools=tools, reply=reply[:2000], calls=calls)
 
-# %% ../nbs/29_family_eval.ipynb #4637c45b
+# %% ../nbs/29_family_eval.ipynb #e471fa75
 def pass_rates(rows, model):
     "Each task's pass rate over its runs on `model`, leaving out runs that do not apply."
     ok = [r for r in rows if r['model'] == model and r['passed'] is not None]
@@ -194,7 +194,7 @@ def verdict(lo, hi, margin=.05):
     "'as good' when the low end is above `-margin`, 'worse' when even the high end is below zero, else 'unclear'."
     return 'as good' if lo > -margin else 'worse' if hi < 0 else 'unclear'
 
-# %% ../nbs/29_family_eval.ipynb #a50e50de
+# %% ../nbs/29_family_eval.ipynb #bb2f41a0
 def costs(rows, model):
     "Median turn seconds, and output tokens and tool calls per solved run, of `model`."
     rs = [r for r in rows if r['model'] == model]
@@ -222,7 +222,7 @@ def report(rows, models, margin=.05, seed=0):
     for g in groups: out.append(f'| {g} | ' + ' | '.join(f"{100 * avg_at(pass_rates([r for r in rows if r['group'] == g], m)):.1f}" for m in models) + ' |')
     return '\n'.join(out)
 
-# %% ../nbs/29_family_eval.ipynb #5232f69f
+# %% ../nbs/29_family_eval.ipynb #5abb0993
 def _done(path):
     "The rows already in `path`, if it exists."
     return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()] if Path(path).exists() else []

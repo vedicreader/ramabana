@@ -6,7 +6,7 @@ from ramabana.family_eval import load_tasks, paired_bootstrap, pass_rates, probl
 from ramabana.testing import ScriptedBackend, Step
 
 FAKE = ModelSpec('family-fake', 'scripted', 'scripted/model', ctx=128_000)
-HOSTED = ModelSpec('family-hosted', 'remote', 'openai/gpt-5.6', ctx=200_000)
+HOSTED = ModelSpec('family-hosted', 'remote', 'openai/family-hosted', ctx=200_000)
 TASKS = {t['id']: t for t in load_tasks()}
 
 
