@@ -32,6 +32,7 @@ def test_only_tools_offers_the_named_tools_everywhere_and_refuses_the_rest(monke
     small, _ = fake_agent(only_tools=['gather'], profile='small')
     small.add_tool(gather)
     assert names(small.tools) == {'gather'}, 'the small profile dropped a named tool'
+    assert names(fake_agent(only_tools=['outline', 'view_file'], profile='small')[0].tools) == {'outline', 'view_file'}, 'the small profile dropped a named host tool'
     monkeypatch.setattr(Agent, '_quiet', property(lambda self: True))
     assert fake_agent(only_tools=[])[0].tools == [], 'the status tool came back'
     every = names(fake_agent()[0].tools)

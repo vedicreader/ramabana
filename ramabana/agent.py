@@ -2150,7 +2150,7 @@ def _catalog_for(self:Agent, budget, full=True, profile='full'):
                           drop=budget.drop, get_spec=self.spec_or_none, on_media=self._drew, optin=self.optin)
         built = [t for t in built if getattr(t, '__name__', '') not in self.drop_tools and self._offered(getattr(t, '__name__', ''))]
         if small:
-            keep = set(SMALL_TOOLS) | {getattr(t, '__name__', '') for t in extra} | {getattr(t, '__name__', '') for name in self.optin for t in OPTIN[name](self.host, budget.tool_max)}
+            keep = set(SMALL_TOOLS) | set(self.only_tools or ()) | {getattr(t, '__name__', '') for t in extra} | {getattr(t, '__name__', '') for name in self.optin for t in OPTIN[name](self.host, budget.tool_max)}
             built = [t for t in built if getattr(t, '__name__', '') in keep]
         self._catalogs[key] = ToolCatalog(built)
     return self._catalogs[key]
