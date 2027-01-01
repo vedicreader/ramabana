@@ -15,19 +15,19 @@ from fastcore.xtras import Path
 
 # %% auto #0
 __all__ = ['ENV_DEFAULT', 'EXTRAS', 'SCRIPTS', 'SOCKET', 'WRAP_MIN', 'SPLIT_MIN', 'KEYS_MIN', 'TMUX_CONF', 'VERSIONED', 'HOLD',
-           'WHY', 'TMUX_MODES', 'PANE_MODES', 'PROFILES', 'EFFORTS', 'CHANNELS', 'PII_OFF', 'PII_MODES', 'PERMISSIONS',
-           'VALUED', 'EARLY', 'FLAGS', 'LAUNCHED', 'CLI_FROM_CONFIG', 'PICK_SESSION', 'CONFIG', 'KEYS_ENV',
-           'PANE_LINGER', 'THEME_NAMES', 'Key', 'KEYS', 'MODEL_KEYS', 'RETIRED_KEYS', 'VESHA_FIELDS', 'Vesha', 'VESHA',
-           'CONFIG_HEAD', 'MODEL_EXAMPLE', 'CONFIG_USAGE', 'SETUP_USAGE', 'MODS_USAGE', 'HISTORY_USAGE', 'SETUP_FIELDS',
-           'KOSHA_STATE', 'KOSHA_LOG', 'LOG_MAX', 'LOG_KEEP', 'PEER_MARKS', 'PEER_START', 'PEER_END', 'env_prefixes',
-           'installed', 'need', 'follow_cmd', 'tmux_version', 'tmux_conf', 'prune_sockets', 'Setup', 'refusal',
-           'loosened', 'launch_args', 'bare_resume', 'run_cli', 'config_path', 'keys_path', 'load_keys', 'read_key',
-           'save_key', 'load_config', 'vesha_dir', 'vesha_names', 'load_vesha', 'use_vesha', 'vesha_arg',
-           'config_values', 'setting', 'model_setting', 'env_names', 'set_setting', 'set_table', 'config_defaults',
-           'config_template', 'config_show', 'config_set', 'config_cli', 'mods_cli', 'config_reset', 'history_cli',
-           'setup_cli', 'kosha_env_db', 'pkg_state', 'root_state', 'index_state', 'index_changes', 'index_gate',
-           'save_index', 'log_index', 'last_index', 'merge_hooks', 'peer_skill', 'setup_peers', 'hook_check',
-           'peers_status', 'path_check']
+           'WHY', 'TMUX_MODES', 'PANE_MODES', 'PROFILES', 'LOCALITIES', 'EFFORTS', 'CHANNELS', 'PII_OFF', 'PII_MODES',
+           'PERMISSIONS', 'VALUED', 'EARLY', 'FLAGS', 'LAUNCHED', 'CLI_FROM_CONFIG', 'PICK_SESSION', 'CONFIG',
+           'KEYS_ENV', 'PANE_LINGER', 'THEME_NAMES', 'Key', 'KEYS', 'MODEL_KEYS', 'RETIRED_KEYS', 'VESHA_FIELDS',
+           'Vesha', 'VESHA', 'CONFIG_HEAD', 'MODEL_EXAMPLE', 'CONFIG_USAGE', 'SETUP_USAGE', 'MODS_USAGE',
+           'HISTORY_USAGE', 'SETUP_FIELDS', 'KOSHA_STATE', 'KOSHA_LOG', 'LOG_MAX', 'LOG_KEEP', 'PEER_MARKS',
+           'PEER_START', 'PEER_END', 'env_prefixes', 'installed', 'need', 'follow_cmd', 'tmux_version', 'tmux_conf',
+           'prune_sockets', 'Setup', 'refusal', 'loosened', 'launch_args', 'bare_resume', 'run_cli', 'config_path',
+           'keys_path', 'load_keys', 'read_key', 'save_key', 'load_config', 'vesha_dir', 'vesha_names', 'load_vesha',
+           'use_vesha', 'vesha_arg', 'config_values', 'setting', 'model_setting', 'env_names', 'set_setting',
+           'set_table', 'config_defaults', 'config_template', 'config_show', 'config_set', 'config_cli', 'mods_cli',
+           'config_reset', 'history_cli', 'setup_cli', 'kosha_env_db', 'pkg_state', 'root_state', 'index_state',
+           'index_changes', 'index_gate', 'save_index', 'log_index', 'last_index', 'merge_hooks', 'peer_skill',
+           'setup_peers', 'hook_check', 'peers_status', 'path_check']
 
 # %% ../nbs/19_setup.ipynb #8cc164e0
 ENV_DEFAULT = ('RAMABANA_', 'LEELA_')
@@ -180,7 +180,8 @@ class Setup:
 # %% ../nbs/19_setup.ipynb #d30426c2
 TMUX_MODES = {'auto': None, 'on': True, 'off': False}
 PANE_MODES = ('auto', 'on', 'off')
-PROFILES = ('auto', 'small', 'full')
+PROFILES = ('auto', 'small', 'full', 'family')
+LOCALITIES = ('any', 'local')   #: `local` keeps every turn on models that count as local
 EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')   #: the effort levels a turn or a sub-agent may ask for
 CHANNELS = {'native': 'native', 'tags': 'tags', 'text': 'tags'}   #: what a person may name a tool channel; `text` is `tags`
 PII_OFF = 'off'
@@ -416,6 +417,9 @@ KEYS = {
     'runtime.litert_backend': Key(str, 'LITERT_BACKEND', '', 'the engine a LiteRT model runs on; empty lets LiteRT choose', ('', 'cpu', 'gpu')),
     'subagents.effort': Key(str, 'SUBAGENT_EFFORT', '', "the effort level a sub-agent asks for; empty takes its model's default", ('', *EFFORTS)),
     'subagents.tool_channel': Key(str, 'SUBAGENT_TOOL_CHANNEL', '', "the channel a sub-agent's tool schemas travel on; empty follows runtime.tool_channel", ('', *CHANNELS)),
+    'route.local': Key(str, '', '', 'the model each turn starts on, such as a small model on this machine; empty turns local-first routing off'),
+    'route.up': Key(list, '', '', 'the models a turn moves up to, one step at a time, when the model before gives no usable answer'),
+    'route.locality': Key(str, '', '', 'local keeps every turn on local models, so a turn never moves up to a hosted one', LOCALITIES),
     'azure.endpoint': Key(str, 'AZURE_OPENAI_ENDPOINT', '', 'the Azure OpenAI resource, such as https://NAME.openai.azure.com; a model named azure/DEPLOYMENT goes to its v1 API', plain=True),
     'azure.api_key_env': Key(str, '', '', 'the env var holding the Azure OpenAI key; the key never goes in this file'),
     'cli.approve': Key(str, '', '--approve', 'which actions the terminal session asks about', ('ask', 'edits', 'auto', 'off', 'none')),
@@ -427,7 +431,7 @@ KEYS = {
     'cli.pane': Key(str, '', '--pane', 'whether the terminal session opens the now pane', ('auto', 'on', 'off')),
     'cli.hints': Key(bool, '', '--no-hints', 'show a row under the status bar with the keys that work at that moment'),
     'cli.tips': Key(bool, '', '--no-tips', 'show one tip under the working rows while a turn runs; /tips switches it for a session'),
-    'cli.profile': Key(str, '', '--profile', 'the tool profile; small suits local models of 32k or less', PROFILES),
+    'cli.profile': Key(str, '', '--profile', 'the tool profile; small suits local models of 32k or less, family gives only the web and memory tools and the app tools marked for it', PROFILES),
     'cli.max_tool_calls': Key((int, str), '', '--max-tool-calls', 'tool calls one turn may make: auto, or 20 to 400'),
     'cli.max_steps': Key((int, str), '', '--max-steps', 'model and tool steps one turn may take: auto, or 8 to 80'),
     'cli.vesha': Key(str, '', '--vesha', 'the vesha the terminal session starts in, vesha/NAME.toml beside this file; empty starts none'),
@@ -445,7 +449,8 @@ MODEL_KEYS = {'max_input_tokens': Key(int, doc='the input window the guard sizes
               'vendor_name': Key(str, doc='the fastllm vendor, when it is not the one the model id implies'),
               'ctx': Key(int, doc='the same as max_input_tokens'),
               'tool_channel': Key(str, doc='native or tags (text) for this model, over runtime.tool_channel', choices=('', *CHANNELS)),
-              'effort': Key(str, doc='the effort level this model asks for when nothing else names one', choices=('', *EFFORTS))}
+              'effort': Key(str, doc='the effort level this model asks for when nothing else names one', choices=('', *EFFORTS)),
+              'local': Key(bool, doc="whether it counts as a model on this machine for the privacy guard; unset, a base_url on this machine, a private or Tailscale address or a one-word host name counts")}
 
 #: keys an earlier release read, and what to do instead
 RETIRED_KEYS = {'azure.deployments': 'deployments no longer choose models; name one as azure/<deployment> in [jobs], or run `ramabana setup`'}

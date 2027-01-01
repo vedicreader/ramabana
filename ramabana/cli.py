@@ -680,7 +680,7 @@ WORK
   Outside tmux it starts in its own; --tmux off stays out.
   /pane shows the turn and its sub-agents; /pane off closes it.
   --max-tool-calls auto|N  --max-steps auto|N  /tool-budget  /steps
-  --profile auto|small|full  the model's tool set and briefing
+  --profile auto|small|full|family  the model's tool set and briefing
 FILES AND API
   drop or paste media, write @path, or /attach PATH; /detach drops it.
   @ then tab completes files and folders in the open folders; a folder
@@ -3086,7 +3086,7 @@ def main(
     no_read_outside: bool = False,       # --no-read-outside turns off reads outside the folders even when config.toml turns them on
     no_vault: bool = False,              # --no-vault turns off the vault even when config.toml turns it on
     optin: str = '',                     # opt-in tool groups: exhash,research,author
-    profile: str = 'auto',               # auto | small | full: small suits ≤32k local models
+    profile: str = 'auto',               # auto | small | full | family: small suits ≤32k local models, family a family assistant
     learned: bool = True,                # --no-learned starts without <cfg>/learned, the lessons Dhrona keeps
     vesha: str = '',                     # start in this vesha: its mods and settings, from vesha/NAME.toml beside config.toml
     no_mods: bool = False,               # start with no mods loaded

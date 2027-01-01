@@ -10,25 +10,25 @@ __all__ = ['MAX_DETAIL', 'MAX_ACTS', 'RESUME_DETAIL', 'MAX_CHECKPOINTS', 'POLL_E
            'ALWAYS_ASK', 'REMOVED_TOOLS', 'DOOM_LOOP', 'APPROVE_MODES', 'VERDICTS', 'NO_LISTENER', 'ON_TIMEOUT',
            'PERSON_ONLY', 'INLINE_SKILLS', 'MAX_CONTEXT_FILE', 'CONTEXT_FILES', 'DATED_CONTEXT', 'PICTURE_RULE',
            'RULES', 'SMALL_RULES', 'CATALOGUE_CHARS', 'SKILL_POINTERS', 'SMALL_CONTEXT_FILE', 'MASKED_NOTE',
-           'CLAUDE_NOTES', 'LESSON_RULE', 'QUIET_NOTE', 'GPT_NOTES', 'GEMINI_NOTES', 'MODEL_NOTES', 'TODO_STATUSES',
-           'TODO_MARK', 'REQUEST_STATUSES', 'REQUEST_CHARS', 'LEDGER_HEAD', 'LEDGER_FILES', 'WAKE_HEAD',
-           'EVIDENCE_NEEDED', 'PLAN_TOOLS', 'ROOT_ONLY', 'SUB_GRANTS', 'SUB_DEPTH_MAX', 'TREE_SPENT', 'COMPACT_RETRY',
-           'GIT_SHELL', 'RAHASYA_SECRETS', 'MORE_SECRETS', 'PRIVATE_KEY', 'HIDING', 'READERS', 'ASK_PRESENCE',
-           'PEER_ROWS_EVERY', 'PEER_ROWS_WAIT', 'MEMORY_CHARS', 'PLAN_NOTE', 'SHOWN_CHANNEL', 'SUBAGENTS_USAGE',
-           'WARM_ROUNDS', 'WARM_SMALL_CHARS', 'OWNER', 'LOCK', 'PENDING', 'FRESH_HINT', 'REPLAYED', 'SOFT_CAPS',
-           'HARD_CAPS', 'EVENT_MAX', 'HIST', 'ROW_MAX', 'CHECKPOINT_BYTES', 'COMMIT_SP', 'PR_SP', 'RESULT_ASK',
-           'RESULT_AGAIN', 'EST_RATE', 'UNREAD', 'REFUSED', 'HALT_POLL', 'SUBTASK', 'COMPLETE_SP',
-           'MAX_COMPLETION_LINES', 'COMPLETION_TOKENS', 'CTX_BEFORE', 'CTX_AFTER', 'BRANCH_POLICIES', 'PII_READS',
-           'Act', 'Activity', 'preview_for', 'Ask', 'ask_md', 'answer_md', 'subject', 'call_key', 'Approvals', 'always',
-           'never', 'applied', 'apply', 'note', 'inline_for', 'prompt_text', 'turn_prompt', 'prompt_directives',
-           'project_context', 'dated_lessons', 'learned_context', 'work_rules', 'skill_catalogue', 'system_prompt',
-           'small_system_prompt', 'model_family', 'is_evidence', 'evidence_problem', 'Todo', 'Request', 'Plan',
-           'plan_tools', 'Agent', 'TurnRefused', 'mod_context', 'git_shell_denial', 'mask_secrets', 'secret_denial',
-           'env_denial', 'shell_denial', 'generated_denial', 'note_tools', 'repo_state', 'replays', 'SessionBusy',
-           'TurnResult', 'TurnFailed', 'ResultMissing', 'token_rate', 'agui', 'sse_event', 'in_turn', 'TurnEvents',
-           'Completer', 'model_title', 'HistoryBusy', 'compact_history', 'masking_guard', 'guard_reads', 'mk_host',
-           'mk_agent', 'model_agent', 'HISTORY_TAIL', 'HISTORY_TURNS', 'LEGACY_GAP', 'MAX_SPANS', 'hydrate_turns',
-           'request_text', 'request_body', 'request_title']
+           'FAMILY_RULES', 'CLAUDE_NOTES', 'LESSON_RULE', 'QUIET_NOTE', 'GPT_NOTES', 'GEMINI_NOTES', 'MODEL_NOTES',
+           'TODO_STATUSES', 'TODO_MARK', 'REQUEST_STATUSES', 'REQUEST_CHARS', 'LEDGER_HEAD', 'LEDGER_FILES',
+           'WAKE_HEAD', 'EVIDENCE_NEEDED', 'PLAN_TOOLS', 'ROOT_ONLY', 'SUB_GRANTS', 'SUB_DEPTH_MAX', 'TREE_SPENT',
+           'COMPACT_RETRY', 'GIT_SHELL', 'RAHASYA_SECRETS', 'MORE_SECRETS', 'PRIVATE_KEY', 'HIDING', 'READERS',
+           'ASK_PRESENCE', 'PEER_ROWS_EVERY', 'PEER_ROWS_WAIT', 'ESCALATE', 'ROUTE_NOTE', 'MEMORY_CHARS', 'PLAN_NOTE',
+           'SHOWN_CHANNEL', 'SUBAGENTS_USAGE', 'WARM_ROUNDS', 'WARM_SMALL_CHARS', 'OWNER', 'LOCK', 'PENDING',
+           'FRESH_HINT', 'REPLAYED', 'SOFT_CAPS', 'HARD_CAPS', 'EVENT_MAX', 'HIST', 'ROW_MAX', 'CHECKPOINT_BYTES',
+           'COMMIT_SP', 'PR_SP', 'RESULT_ASK', 'RESULT_AGAIN', 'EST_RATE', 'UNREAD', 'REFUSED', 'HALT_POLL', 'SUBTASK',
+           'COMPLETE_SP', 'MAX_COMPLETION_LINES', 'COMPLETION_TOKENS', 'CTX_BEFORE', 'CTX_AFTER', 'BRANCH_POLICIES',
+           'PII_READS', 'Act', 'Activity', 'preview_for', 'Ask', 'ask_md', 'answer_md', 'subject', 'call_key',
+           'Approvals', 'always', 'never', 'applied', 'apply', 'note', 'inline_for', 'prompt_text', 'turn_prompt',
+           'prompt_directives', 'project_context', 'dated_lessons', 'learned_context', 'work_rules', 'skill_catalogue',
+           'system_prompt', 'small_system_prompt', 'family_system_prompt', 'model_family', 'is_evidence',
+           'evidence_problem', 'Todo', 'Request', 'Plan', 'plan_tools', 'Agent', 'TurnRefused', 'mod_context',
+           'git_shell_denial', 'mask_secrets', 'secret_denial', 'env_denial', 'shell_denial', 'generated_denial',
+           'note_tools', 'stuck', 'repo_state', 'replays', 'SessionBusy', 'TurnResult', 'TurnFailed', 'ResultMissing',
+           'token_rate', 'agui', 'sse_event', 'in_turn', 'TurnEvents', 'Completer', 'model_title', 'HistoryBusy',
+           'compact_history', 'masking_guard', 'guard_reads', 'mk_host', 'mk_agent', 'model_agent', 'HISTORY_TAIL',
+           'HISTORY_TURNS', 'LEGACY_GAP', 'MAX_SPANS', 'hydrate_turns', 'request_text', 'request_body', 'request_title']
 
 # %% ../nbs/03_agent.ipynb #ace94f1a
 import ast, contextlib, contextvars, datetime, fnmatch, functools, hashlib, inspect, json, math, os, queue, re, shlex, tempfile, threading, time, tomllib, uuid
@@ -41,7 +41,7 @@ from fastcore.nbio import dict2nb
 from fastcore.xtras import atomic_save
 from collections import deque
 from urai import parse_args, tc_name, tool_media
-from .core import DFLT_TURN, needs_setup, accepts, AgentError, ContextFull, agent_err, available_models, missing_key, missing_runtime, model_problems, needs, SETUP_HINT, reachable_hint, BranchChanged, budget_for, JOBS, PROFILES, Routing, SMALL_TOOLS, model_note, profile_for, tool_channel, env, effort_support, forget_forced_tags, models_table, norm_channel, norm_effort, unknown_model
+from .core import DFLT_TURN, needs_setup, accepts, AgentError, ContextFull, agent_err, available_models, missing_key, missing_runtime, model_problems, needs, SETUP_HINT, reachable_hint, BranchChanged, budget_for, JOBS, PROFILES, Routing, SMALL_TOOLS, FAMILY_TOOLS, route_of, next_up, model_note, profile_for, tool_channel, env, effort_support, forget_forced_tags, models_table, norm_channel, norm_effort, unknown_model
 from .setup import PANE_LINGER, config_path, follow_cmd, config_reset, config_set, config_show, load_config, load_vesha, set_table, setting, vesha_dir, vesha_names
 from .runtime import APPROVAL_NOTICE, prompt_notices, fit_content, margin, msg_tokens, threshold, QUIET_RUNTIMES, Usage, Run, current_run, run_context, make_backend, Compactor, compact_notebook_context, notices_block, done_items, OneshotTimeout, OneshotEmpty, StreamUnsupported, deadline_hit, cancel_hit, BudgetExceeded, cap_breach
 from shalya.core import HostError, apply_edits, diff_text, edits, writes
@@ -967,6 +967,18 @@ def small_system_prompt(host, tools=(), cfg=None, learned=None):
             f"{roots}{machine}\n\nHow to work:\n{work_rules(names, SMALL_RULES)}" + learned_context(learned, SMALL_CONTEXT_FILE, SMALL_CONTEXT_FILE)
             + project_context(host, mx=SMALL_CONTEXT_FILE, cfg=cfg))
 
+FAMILY_RULES = (
+    (None, 'Answer in short, plain sentences. Say so when you do not know; do not guess.'),
+    ('web_search', 'For a fact that can change, such as news, prices, opening hours or the weather, search the web first. Prefer the source itself, such as an official site, over a page that repeats it, and name the page you used.'),
+    ('remember', 'Keep what the family asks you to remember with `remember`.'),
+    ('memory_search', 'Look in memory with `memory_search` before you ask the family something they may have told you.'),
+)
+
+def family_system_prompt(tools=()):
+    "The family profile's briefing: who it helps, and `FAMILY_RULES` for the tools it has."
+    names = {getattr(t, '__name__', '') for t in tools or ()}
+    return 'You are Ramabana, a helpful assistant for a family.\n\n' + '\n'.join(f'- {r}' for t, r in FAMILY_RULES if t is None or t in names)
+
 
 # %% ../nbs/03_agent.ipynb #8eff0a57
 CLAUDE_NOTES = """## Working as Claude
@@ -1383,7 +1395,9 @@ class Agent:
                  verify='',                 # the project's check; empty reads `[tool.ramabana] verify`
                  instruction_style='ramabana', # 'ramabana' | 'aai' compatibility profile
                  optin=(),                  # shalya's opt-in tool groups, see `OPTIN`
-                 profile='auto',            # 'auto', 'small' or 'full'; see `profile_for`
+                 profile='auto',            # 'auto', 'small', 'full' or 'family'; see `profile_for`
+                 route=None,                # the local-first route, `{'local': name, 'up': [names]}`, over config.toml's `[route]`; see `next_up`
+                 locality=None,             # 'local' keeps every turn on local models; None reads `route.locality`, else 'any'
                  warm=None,                 # seed with dhrona's examples; None is off
                  learned=True,              # brief from `<cfg>/learned`; False runs without it
                  beat=True,                 # carry the beat's notes into turns; False, for an agent embedded in another app, never opens the beat
@@ -1405,6 +1419,8 @@ class Agent:
         self.queued = deque()   # prompts held for the turns after this one; `run_queued` runs them
         self.turn_seq, self.current_turn_id = 0, ''
         self.current_branch_id, self.checkpoints, self._branch_hist = 'main', {}, {}
+        self.route, self._climbed = route_of(route, locality), ''   # the route, and the model a turn that moved up started on
+        if not (model or routing): model = self.route['local'] or None
         self.routing = routing or Routing(turn=model)
         if model: self.routing.set(model)
         self.approvals, self.tool_max_len, self.subagents, self.verify = approvals, tool_max_len, subagents, verify
@@ -1735,7 +1751,7 @@ def _cloud_backend_or_none(self:Agent, model):
         except KeyError:   # `gpt-6-sol` for the sub-agent's own `openai/gpt-6-sol`
             sub = str(self.routing.name_for('subagent') or '')
             return self._be_or_none('subagent') if str(model) == sub.rsplit('/', 1)[-1] else None
-        if spec.local or missing_runtime(spec): return None
+        if (spec.local and spec.runtime != 'remote') or missing_runtime(spec): return None   # a local server loads nothing here
         key = (spec.backend, spec.model_id)
         if key not in self._backends: self._backends[key] = make_backend(spec, **self._only_kw(spec))
         backend = self._backends[key]
@@ -1763,7 +1779,7 @@ def _named_backend(self:Agent, name):
     spec = self.routing._resolve(name)
     key = (spec.backend, spec.model_id)
     with self._be_lock:
-        if spec.local and key not in self._backends: raise AgentError(f"{name} is a local model this session has not loaded; a sub-agent runs on a local model only when it is the session's own")
+        if spec.local and spec.runtime != 'remote' and key not in self._backends: raise AgentError(f"{name} is a local model this session has not loaded; a sub-agent runs on a local model only when it is the session's own")
         if key not in self._backends: self._backends[key] = make_backend(spec, **self._only_kw(spec))
         if (b := self._backends[key]).start() is None: raise AgentError(b.note)
     return b
@@ -2136,21 +2152,22 @@ def _offered(self:Agent, name):
 @patch
 def _catalog_for(self:Agent, budget, full=True, profile='full'):
     "Build one catalog for each schema budget and profile. The foreground and sub-agents take policy views of it."
-    small = profile == 'small'
-    key = (budget.tool_max, tuple(budget.drop), bool(full), small, self.drop_tools, self.only_tools)
+    small, family = profile in ('small', 'family'), profile == 'family'
+    drop = () if family else budget.drop   # the web and memory groups are what the family profile is for
+    key = (budget.tool_max, tuple(drop), bool(full), profile, self.drop_tools, self.only_tools)
     if key not in self._catalogs:
-        extra = [t for t in self.registry.tools if not small or getattr(t, 'small', False) or self.only_tools is not None and self._offered(getattr(t, '__name__', ''))]
-        if not small and 'memory' not in self.host.provides: extra += note_tools(self.note_memory, lambda: self.learning)
+        extra = [t for t in self.registry.tools if not small or getattr(t, profile, False) or self.only_tools is not None and self._offered(getattr(t, '__name__', ''))]
+        if (family or not small) and 'memory' not in self.host.provides: extra += note_tools(self.note_memory, lambda: self.learning)
         if full and not small:
             if self.subagents:
                 extra += self._delegation_tools(self._sub_tools, background=self.background, get_max=lambda: budget.tool_max,
                                                 get_tools_for=lambda spec: self._sub_tools(spec=spec))
             extra += plan_tools(lambda: self.plan, save=self._save_plan, check=lambda e: evidence_problem(e, self.host))
         built = tools_for(self.host, lambda: self.skills, extra, mx=budget.tool_max,
-                          drop=budget.drop, get_spec=self.spec_or_none, on_media=self._drew, optin=self.optin)
+                          drop=drop, get_spec=self.spec_or_none, on_media=self._drew, optin=self.optin)
         built = [t for t in built if getattr(t, '__name__', '') not in self.drop_tools and self._offered(getattr(t, '__name__', ''))]
         if small:
-            keep = set(SMALL_TOOLS) | {getattr(t, '__name__', '') for t in extra} | {getattr(t, '__name__', '') for name in self.optin for t in OPTIN[name](self.host, budget.tool_max)}
+            keep = set(FAMILY_TOOLS if family else SMALL_TOOLS) | {getattr(t, '__name__', '') for t in extra} | {getattr(t, '__name__', '') for name in self.optin for t in OPTIN[name](self.host, budget.tool_max)}
             built = [t for t in built if getattr(t, '__name__', '') in keep]
         self._catalogs[key] = ToolCatalog(built)
     return self._catalogs[key]
@@ -2285,12 +2302,21 @@ def tools(self:Agent):
 
 
 # %% ../nbs/03_agent.ipynb #f37435ce
+ESCALATE = 'ESCALATE'   #: a reply that is only this word asks for the next model up the route
+ROUTE_NOTE = f'\n\nIf a request is beyond you, reply with only the word {ESCALATE}. A bigger model then takes the turn.'
+
+@patch
+def _above(self:Agent):
+    "The model one step above the turn's on its route, or ''."
+    return next_up(self.route, getattr(self.spec_or_none(), 'name', ''))[0] if self.route['local'] else ''
+
 @patch
 def system_prompt(self:Agent):
-    note = inbox_note(self.inbox_key) + (STATUS_NOTE if self._quiet else '') + (PLAN_NOTE if self.plan_mode else '')
+    note = inbox_note(self.inbox_key) + (STATUS_NOTE if self._quiet else '') + (PLAN_NOTE if self.plan_mode else '') + (ROUTE_NOTE if self._above() else '')
     note = (f'\n\n{self.extra_sp}' if self.extra_sp else '') + note
     if self._sp: return self._sp + note
     if self._tools is None: self.tools
+    if self.profile == 'family': return family_system_prompt(self._plain) + note
     if self.profile == 'small': return small_system_prompt(self.host, tools=self._plain, cfg=self.cfg, learned=self.learned_dir) + note
     inline = inline_for(self.inline_skills if self.budget.inline else (), {getattr(t, '__name__', '') for t in self._plain})
     parts = []
@@ -2836,9 +2862,17 @@ def retry(self:Agent):
 def set_model(self:Agent, name, job='turn'):
     "Point `job` at `name`. Changing the turn model moves the live conversation to the new model. Raises `RuntimeError` while a turn runs."
     if self.busy: raise RuntimeError('cannot change model while the assistant is working')
+    if job == 'turn': self._climbed = ''   # a model someone chose is not a step on the route
+    return self._switch(name, job)
+
+@patch
+def _switch(self:Agent, name, job='turn',
+            history=None,   # the conversation the new turn model takes; None moves the old one's
+            keep=False):    # leave the old backend open, for a route that comes back to it
+    "Point `job` at `name`, busy or not, and move the conversation to the new turn model."
     previous = self.spec_or_none(job)
     old = previous and (previous.backend, previous.model_id)
-    history = self._backends[old].snapshot_hist() if job == 'turn' and old in self._backends else []
+    if history is None: history = self._backends[old].snapshot_hist() if job == 'turn' and old in self._backends else []
     before = (self.budget, self.profile)
     spec = self.routing.set(name, job)
     new = (spec.backend, spec.model_id)
@@ -2847,7 +2881,7 @@ def set_model(self:Agent, name, job='turn'):
     if job == 'turn' and new != old:
         self._be('turn').resume_hist(history)
     still_used = {(s.backend, s.model_id) for j in JOBS if (s := self.spec_or_none(j))}
-    if old not in still_used and old in self._backends:
+    if not keep and old not in still_used and old in self._backends:
         self._backends.pop(old).close()
     self.note = f'{job} → {model_note(spec)}' + (f' · {self.profile} profile' if job == 'turn' else '')
     return spec
@@ -2896,6 +2930,52 @@ def config_command(self:Agent, arg=''):
         else: return 'say /config [show | path | set KEY VALUE | edit | reset | reload]'
     except (ValueError, OSError) as e: return str(e)
     return '\n'.join([said, *self.apply_config()])
+
+# %% ../nbs/03_agent.ipynb #dc633f34
+def stuck(b, text, spent=False):
+    "Why the turn on backend `b` gave no usable answer, or '': it failed, its tool call was lost twice, it spent its steps or tool calls (`spent`), it asked to move up, or it said nothing."
+    t = (text or '').strip()
+    if getattr(b, 'turn_error', ''): return f'failed ({b.turn_error})'
+    if (getattr(getattr(b, 'chat', None), 'turn_res', None) or {}).get('tool_parse_failed'): return 'sent a tool call that could not be read, twice'
+    if spent or _steps_over(b): return 'spent its step budget without an answer'
+    if t == ESCALATE: return 'asked for a bigger model'
+    if not t or t == '(no reply)' or t.lstrip('(').startswith(f'{b.spec.name} returned nothing'): return 'answered nothing'
+    return ''
+
+def _held(chunks, word, seen):
+    "`chunks`, holding text back while all of it so far could still be only `word`, which is never shown; `seen` collects every chunk."
+    buf = ''
+    for c in chunks:
+        seen.append(c)
+        if buf is None: yield c; continue
+        buf += c or ''
+        if word and word.startswith(buf.strip()): continue
+        yield buf; buf = None
+    if buf and buf.strip() != word: yield buf
+
+@patch
+def _route_snap(self:Agent, b):
+    "The conversation before this turn, for a turn on backend `b` that may move up its route; None off the route."
+    return b.snapshot_hist() if self.route['local'] and any(next_up(self.route, b.spec.name)) else None
+
+@patch
+def _climb(self:Agent, b, text, snap):
+    "Move this turn one step up its route when `b` gave no usable answer: `(next backend, line)`, or `(None, line)` when the turn stays, with `line` '' when nothing went wrong."
+    if snap is None or self._budget_cap in HARD_CAPS or not (why := stuck(b, text, self._budget_cap == 'tool_calls')): return None, ''
+    up, refused = next_up(self.route, b.spec.name)
+    if not up: return None, f'{b.spec.name} {why}; {refused}' if refused else ''
+    self._climbed = self._climbed or b.spec.name
+    self._switch(up, history=snap, keep=b.spec.name == self.route['local'])
+    self._budget_hit, self._budget_cap, self._tool_calls_turn = '', None, 0
+    line = f'{b.spec.name} {why}, so this turn moved up to {up}'
+    self.host.note(line); self.emit('route', {'from': b.spec.name, 'to': up, 'why': why})
+    return self._be('turn'), line
+
+@patch
+def _descend(self:Agent):
+    "Start the next turn where the route starts, with the conversation the last turn left, after a turn that moved up."
+    low, self._climbed = self._climbed, ''
+    if low and getattr(self.spec_or_none(), 'name', '') != low: self._switch(low)
 
 # %% ../nbs/03_agent.ipynb #942668d4
 @patch
@@ -4762,6 +4842,7 @@ def _ask_once(self:Agent, prompt, **kw):
         kept[0] = True
     try:
         self._begin_turn(run)
+        self._descend()
         if self.start() is None:
             run.finish('failed'); keep('failed', self.note, self.note); return self.note
         backend = self._be('turn')
@@ -4770,7 +4851,15 @@ def _ask_once(self:Agent, prompt, **kw):
         if not run.start(backend): keep('cancelled'); return run.dict()
         with run_context(run):
             outgoing = self._prepare(prompt)
+            snap, lines = self._route_snap(backend), []
             text = backend.send(outgoing, run=run, **kw)
+            while not run.cancelled:
+                nxt, line = self._climb(backend, text, snap)
+                if line: lines.append(f'_({line})_')
+                if nxt is None: break
+                run.attach(backend := nxt)
+                text = backend.send(outgoing, run=run, **kw)
+            if lines: text = '\n\n'.join([*lines, '' if text.strip() == ESCALATE else text])
         if run.cancelled:
             run.finish(); keep('cancelled'); return run.dict()
         outcome = 'failed' if getattr(backend, 'turn_error', '') else 'completed'
@@ -4805,7 +4894,8 @@ def stream(self:Agent, prompt, on_registered=None, **kw):
         self._remember(prompt, text, error, state=state)
         kept[0] = True
     try:
-        self._begin_turn(run)                  
+        self._begin_turn(run)
+        self._descend()
         if self.start() is None:
             run.finish('failed')
             keep('failed', self.note, self.note)
@@ -4818,10 +4908,17 @@ def stream(self:Agent, prompt, on_registered=None, **kw):
         if run.cancelled: run.finish(); keep('cancelled'); return
         with run_context(run):
             outgoing = self._prepare(prompt)
-            for chunk in backend.stream(outgoing, run=run, **kw):
-                if run.cancelled: break
-                chunk = _stream_chunk(out, chunk)
-                if chunk: out.append(chunk); run.hear(chunk); yield chunk
+            snap = self._route_snap(backend)
+            while True:
+                seen = []
+                for chunk in _held(backend.stream(outgoing, run=run, **kw), ESCALATE if snap is not None else '', seen):
+                    if run.cancelled: break
+                    chunk = _stream_chunk(out, chunk)
+                    if chunk: out.append(chunk); run.hear(chunk); yield chunk
+                nxt, line = (None, '') if run.cancelled else self._climb(backend, ''.join(seen), snap)
+                if line: out.append(line := f'\n\n_({line})_\n\n'); run.hear(line); yield line
+                if nxt is None: break
+                run.attach(backend := nxt)
         outcome = 'failed' if getattr(backend, 'turn_error', '') else 'completed'
         if run.cancelled: run.finish(); keep('cancelled', ''.join(out))
         else:

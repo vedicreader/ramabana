@@ -9,10 +9,10 @@ __all__ = ['SUB_MAX_STEPS', 'SUB_STEP_CEILING', 'SUB_MIN_STEPS', 'SUB_TIMEOUT', 
            'SUB_UNFINISHED', 'SUB_NUDGE', 'SUB_READ_ONLY', 'SUB_SLOTS', 'SUB_SP_HEAD', 'SUB_READ_SP', 'SUB_WRITE_SP',
            'SUB_SP', 'SUB_NEST_SP', 'SUB_ANSWER', 'NO_SUB', 'PATH_WRITES', 'STATUS_NOTE', 'MEMORY_ASK_MAX', 'ASYNC_MAX',
            'ASYNC_KEEP', 'WAIT_MAX', 'SAVE_WAIT', 'MAX_MEDIA', 'MAX_ATTACH', 'MEDIA', 'CLIP_IMAGE', 'ATTACH_REF',
-           'TRAILING', 'NullHost', 'draws_itself', 'image_tools', 'tools_for', 'small_tool', 'ToolEntry', 'ToolCatalog',
-           'inbox_note', 'sub_briefing', 'sub_sp', 'bad_json', 'keep_media', 'path_write', 'write_targets',
-           'status_tool', 'remember_ask', 'asks_md', 'Slots', 'delegate', 'lanes', 'delegate_many', 'Background',
-           'named_skills', 'picture_mime', 'read_pictures', 'renamed', 'sub_steps', 'subagent_tools',
+           'TRAILING', 'NullHost', 'draws_itself', 'image_tools', 'tools_for', 'small_tool', 'family_tool', 'ToolEntry',
+           'ToolCatalog', 'inbox_note', 'sub_briefing', 'sub_sp', 'bad_json', 'keep_media', 'path_write',
+           'write_targets', 'status_tool', 'remember_ask', 'asks_md', 'Slots', 'delegate', 'lanes', 'delegate_many',
+           'Background', 'named_skills', 'picture_mime', 'read_pictures', 'renamed', 'sub_steps', 'subagent_tools',
            'parse_plan_items', 'mod_doc', 'media_path', 'is_media', 'media_paths', 'ref_tokens', 'attach_refs',
            'clipboard_png', 'Attachment', 'sendable', 'media_parts', 'media_note', 'API_VENDORS', 'Capability', 'DENY',
            'ERR', 'EVENTS', 'EXTRA_MODULES', 'GIT_READ_TOOLS', 'GIT_TOOLS', 'GIT_WRITE_TOOLS', 'GROUP', 'GROUPS', 'Hit',
@@ -126,6 +126,11 @@ def tools_for(host, get_skills=None, extra=(), mx=MAX_TOOL_CHARS, drop=(), get_s
 def small_tool(f):
     "Mark an extension tool for the small profile, whose catalog omits unmarked tools."
     f.small = True
+    return f
+
+def family_tool(f):
+    "Mark an extension tool for the family profile, whose catalog omits unmarked tools."
+    f.family = True
     return f
 
 @dataclass(frozen=True)
