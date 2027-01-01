@@ -10,29 +10,29 @@ __all__ = ['ENV_PREFIX', 'ENV_FALLBACK', 'AgentError', 'JOBS', 'ONESHOT_JOBS', '
            'HOSTED', 'COPILOT_UNAVAILABLE', 'CUSTOM', 'RUNTIME_REMEDY', 'MODELS', 'PROBE_TTL', 'PROBE_DIR', 'HARNESS',
            'LOCAL_SIZE', 'WEIGHTS_TTL', 'CLAUDE_LOGIN_TTL', 'AZURE_KEY_ENV', 'AZURE_HOSTS', 'API_KEYS', 'MODEL_ALIASES',
            'DEFINES', 'OLLAMA_LIST_TIMEOUT', 'VENDORS', 'DFLT_TURN', 'DFLT_SMALL', 'DFLT_SUBAGENT', 'DFLT_MEDIUM',
-           'DFLT_LOCAL', 'DFLT_FALLBACK', 'LOCAL_RUNTIMES', 'DEFAULT_POLICY', 'DFLT_LOCAL_CTX', 'PREFIXES', 'RETIRED',
-           'SETUP_HINT', 'SMALL_CTX', 'TOOL_MAX_FLOOR', 'FRUGAL_DROP', 'TAGS_SCHEMA_TOKENS', 'SMALL_PROFILE_CTX',
-           'SMALL_TOOLS', 'TOOL_CHANNELS', 'EFFORT_RUNTIMES', 'KEY_ENVS', 'CODEX_LOGIN', 'DOWN_TTL', 'PROVIDERS',
-           'READY_ORDER', 'CLAUDE_SIGNED_OUT', 'KEY_VARS', 'DFLT_IMAGE', 'NO_IMAGES', 'DFLT_VIDEO', 'GEMINI_BASE',
-           'BranchChanged', 'ContextFull', 'agent_err', 'use_env_prefix', 'env', 'claude_ctx', 'claude_wire',
-           'probe_path', 'probed', 'forget_probes', 'runtime_remedy', 'runtime_detail', 'runtime_available',
-           'weights_here', 'azure_base', 'azure_endpoint', 'azure_key_env', 'azure_ready', 'azure_host', 'is_azure',
-           'auth_status', 'register_model', 'unregister_model', 'use_aliases', 'alias_path', 'saved_models',
-           'load_models', 'save_model', 'delete_model', 'config_models', 'sync_models', 'model_problems',
-           'remote_models', 'copilot_catalog', 'available_models', 'local_window', 'local_ctx', 'ModelSpec',
-           'unknown_model', 'missing_runtime', 'reachable_hint', 'resolve', 'spec_caps', 'accepts', 'model_note',
-           'Budget', 'budget_for', 'profile_for', 'force_tags', 'forget_forced_tags', 'norm_channel', 'norm_effort',
-           'claude_native', 'tool_channel', 'effort_support', 'native_support', 'models_table', 'missing_key', 'needs',
-           'is_local', 'Routing', 'provider_ready', 'ready_model', 'ready_local', 'ready_turn', 'job_source',
-           'needs_setup', 'setup_guide', 'welcome', 'on_wsl', 'getting_started', 'checklist', 'watch_getting_started',
-           'image_route', 'video_route']
+           'DFLT_LOCAL', 'DFLT_FALLBACK', 'LOCAL_RUNTIMES', 'DEFAULT_POLICY', 'DFLT_LOCAL_CTX', 'HOME_NAMES',
+           'PREFIXES', 'RETIRED', 'SETUP_HINT', 'SMALL_CTX', 'TOOL_MAX_FLOOR', 'FRUGAL_DROP', 'TAGS_SCHEMA_TOKENS',
+           'SMALL_PROFILE_CTX', 'SMALL_TOOLS', 'FAMILY_TOOLS', 'TOOL_CHANNELS', 'EFFORT_RUNTIMES', 'KEY_ENVS',
+           'CODEX_LOGIN', 'DOWN_TTL', 'PROVIDERS', 'READY_ORDER', 'CLAUDE_SIGNED_OUT', 'KEY_VARS', 'DFLT_IMAGE',
+           'NO_IMAGES', 'DFLT_VIDEO', 'GEMINI_BASE', 'BranchChanged', 'ContextFull', 'agent_err', 'use_env_prefix',
+           'env', 'claude_ctx', 'claude_wire', 'probe_path', 'probed', 'forget_probes', 'runtime_remedy',
+           'runtime_detail', 'runtime_available', 'weights_here', 'azure_base', 'azure_endpoint', 'azure_key_env',
+           'azure_ready', 'azure_host', 'is_azure', 'auth_status', 'register_model', 'unregister_model', 'use_aliases',
+           'alias_path', 'saved_models', 'load_models', 'save_model', 'delete_model', 'config_models', 'sync_models',
+           'model_problems', 'remote_models', 'copilot_catalog', 'available_models', 'local_window', 'local_ctx',
+           'private_url', 'ModelSpec', 'unknown_model', 'missing_runtime', 'reachable_hint', 'resolve', 'spec_caps',
+           'accepts', 'model_note', 'Budget', 'budget_for', 'profile_for', 'force_tags', 'forget_forced_tags',
+           'norm_channel', 'norm_effort', 'claude_native', 'tool_channel', 'effort_support', 'native_support',
+           'models_table', 'missing_key', 'needs', 'is_local', 'Routing', 'route_of', 'next_up', 'provider_ready',
+           'ready_model', 'ready_local', 'ready_turn', 'job_source', 'needs_setup', 'setup_guide', 'welcome', 'on_wsl',
+           'getting_started', 'checklist', 'watch_getting_started', 'image_route', 'video_route']
 
 # %% ../nbs/00_core.ipynb #41a0b203
-import difflib, functools, importlib, importlib.util, json, os, platform, re, shutil, subprocess, sys, threading, time, warnings
+import difflib, functools, importlib, importlib.util, ipaddress, json, os, platform, re, shutil, subprocess, sys, threading, time, warnings
 from urllib.parse import urlsplit, urlunsplit
 from fastcore.all import Path, atomic_save, first
 from shalya.host import HostError
-from .setup import CHANNELS, EFFORTS, ENV_DEFAULT, PII_MODES, PII_OFF, PROFILES, config_path, keys_path, load_keys, model_setting, setting
+from .setup import CHANNELS, EFFORTS, ENV_DEFAULT, LOCALITIES, PII_MODES, PII_OFF, PROFILES, config_path, keys_path, load_keys, model_setting, setting
 import urai, rishi.core   # registers rishi's backends with urai
 from .models import CATALOG, claude_ids, claude_aliases, model_label, provider_models, vendor_of
 from dataclasses import dataclass, field, replace
@@ -601,6 +601,14 @@ def _ollama_local(opts):
         return scheme in ('http', 'https') and (is_local(url) or rest.rpartition(':')[0] in ('::', '::1'))
     except Exception: return False
 
+HOME_NAMES = ('.local', '.lan', '.home', '.internal', '.home.arpa', '.ts.net')   #: host name endings only a home network's or a tailnet's DNS answers
+
+def private_url(url):
+    "Whether `url`'s host is this machine, a private or Tailscale address, or a name only a home or tailnet DNS answers, such as `hc-gpu`. Nothing is looked up."
+    h = (urlsplit(url if '://' in str(url) else f'//{url}').hostname or '').rstrip('.').lower()
+    try: return not ipaddress.ip_address(h).is_global
+    except ValueError: return bool(h) and (h == 'localhost' or '.' not in h or h.endswith(HOME_NAMES))
+
 @dataclass(frozen=True)
 class ModelSpec(urai.ModelSpec):
     "urai's `ModelSpec`, with `backend` and `config` as views of `runtime` and `opts`."
@@ -611,7 +619,10 @@ class ModelSpec(urai.ModelSpec):
     def config(self): return self.opts
     @property
     def local(self):
+        "Whether it counts as a model on this machine: config.toml's `local`, else where its runtime or its `base_url` runs."
+        if (v := model_setting(self.name).get('local')) is not None: return v
         if self.runtime == 'ollama': return _ollama_local(self.opts or {})
+        if self.runtime == 'remote' and (u := (self.opts or {}).get('base_url')): return private_url(u)
         return self.rt.local if self.runtime in urai.RUNTIMES else self.runtime not in HOSTED
 
 def _copilot_ctx(model_id):
@@ -776,6 +787,7 @@ def budget_for(spec, tool_max, channel='native'):
 SMALL_PROFILE_CTX = 32_000
 SMALL_TOOLS = ('view_file', 'replace_text', 'create_file', 'ls', 'grep', 'search_code', 'run_shell', 'run_python',
                'git_status', 'git_diff', 'git_commit', 'notebook_cells', 'view_cell', 'edit_cell')
+FAMILY_TOOLS = ('web_search', 'read_url', 'research', 'memory_search', 'remember')   #: what the family profile offers, when the host has it; no file, shell, Python or git tool
 
 def profile_for(spec, profile='auto'):
     "Resolve `profile` for `spec`: `auto` is `small` for a local or small-window model."
@@ -879,9 +891,9 @@ def needs(k):
     return f"needs {k}; {'run `codex login`' if k == CODEX_LOGIN else 'set it in the environment'}"
 
 def is_local(name):
-    "Whether `name` names a model that runs on this machine, from the tables or its prefix. An `ollama` model counts only while its daemon does."
+    "Whether `name` names a model that runs on this machine, from the tables or its prefix. An `ollama` model counts only while its daemon does, and a `remote` one only while its `base_url` is on this machine or a private network."
     rt = (MODELS.get(name) or (str(name).split('/')[0],))[0]
-    if rt != 'ollama': return rt in LOCAL_RUNTIMES
+    if rt not in ('ollama', 'remote'): return rt in LOCAL_RUNTIMES
     try: return _spec_for(name).local
     except Exception: return False
 
@@ -1023,6 +1035,23 @@ class Routing:
             except Exception as e: row = f'unavailable ({agent_err(e)})'
             rows.append(f'{j:11} {row}' + (f'  [{self.notes[j]}]' if j in self.notes else ''))
         return '\n'.join(rows)
+
+# %% ../nbs/00_core.ipynb #d9c91f23
+def route_of(route=None, locality=None):
+    "The local-first route, `route` over config.toml's `[route]`: `{'local': name, 'up': [names], 'locality': 'any' or 'local'}`."
+    r = {'local': setting('route.local', ''), 'up': list(setting('route.up', ())), 'locality': setting('route.locality', 'any'), **(route or {})}
+    if locality: r['locality'] = locality
+    if r['locality'] not in LOCALITIES: raise ValueError(f"locality is one of {', '.join(LOCALITIES)}, not {r['locality']!r}")
+    return {**r, 'up': list(r['up'])}
+
+def next_up(route, name):
+    "The model one step above `name` on `route` that its locality allows, and why the step above is refused: `(name, '')`, `('', why)`, or `('', '')` at the top or off the route."
+    ladder = [route['local'], *route['up']]
+    if not route['local'] or name not in ladder: return '', ''
+    above = ladder[ladder.index(name)+1:]
+    ok = above if route['locality'] == 'any' else [n for n in above if is_local(n)]
+    if ok: return ok[0], ''
+    return '', f'this chat keeps to local models, so it does not move up to {above[0]}' if above else ''
 
 # %% ../nbs/00_core.ipynb #1604ccee
 #: what each provider needs, the company behind it, and a config.toml that uses it; `provider_ready` says which are set up here.
