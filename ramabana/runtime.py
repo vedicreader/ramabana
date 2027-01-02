@@ -34,6 +34,13 @@ from .history_core import request_body
 from .setup import config_path, setting
 from .core import EFFORT_RUNTIMES, EFFORTS, AgentError, accepts, agent_err, claude_wire, env, force_tags, local_ctx, local_window, model_setting, tool_channel
 
+def _jcopy(x):
+    "A deep copy of a JSON-shaped history: dicts and lists rebuilt, strings and numbers shared, anything else by `copy.deepcopy`. A turn snapshots its history twice; `deepcopy`'s memo and dispatch were four fifths of that."
+    t = type(x)
+    if t is dict: return {k: _jcopy(v) for k, v in x.items()}
+    if t is list: return [_jcopy(v) for v in x]
+    return x if t in (str, int, float, bool) or x is None else copy.deepcopy(x)
+
 # %% #3f4f3ba6
 MAX_KEEP = 8_000        # bytes kept per descriptor, from the end of the output
 _NOISE = ('created tensorflow lite', 'xnnpack delegate', 'metal delegate', 'tflite','loading model', 'initialized', 'gpu delegate', 'w0000', 'i0000')
@@ -1116,17 +1123,17 @@ class Backend:
     def snapshot_hist(self):
         "A detached model-history checkpoint suitable for an in-process branch, pending history included; pictures become placeholders."
         # a backend that has not started holds a resumed conversation in `_resume_hist`, not `hist`
-        return strip_hist_media(copy.deepcopy(list(self.hist if self.chat else (self._resume_hist or []))))
+        return strip_hist_media(_jcopy(list(self.hist if self.chat else (self._resume_hist or []))))
     
     def resume_hist(self,hist):
         "Restore canonical history now, or after this backend starts lazily."
         if self.chat:return self.restore_hist(hist)
-        self._resume_hist=copy.deepcopy(list(hist or [])); return self
+        self._resume_hist=_jcopy(list(hist or [])); return self
     
     def restore_hist(self,hist):
         "Restore a checkpoint and rebuild provider conversation state."
         if not self.chat:raise RuntimeError('nothing to restore: the model is not running')
-        self.chat.hist[:]=copy.deepcopy(list(hist or []))
+        self.chat.hist[:]=_jcopy(list(hist or []))
         recreate=getattr(self.chat,'_recreate_conv',None)
         if recreate:recreate()
         return self._rewritten()
